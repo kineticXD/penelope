@@ -1,5 +1,5 @@
 {
-  "name": "penelope-github",
+  "name": "penelope",
   "main": "worker.js",
   "compatibility_date": "2026-12-17",
   "assets": {
@@ -10,7 +10,7 @@
   "kv_namespaces": [
     {
       "binding": "PENELOPE_KV",
-      "id": "REPLACE_WITH_YOUR_KV_ID"
+      "id": "50d703644a034ff9aea38e93e025c576"
     }
   ]
 }
