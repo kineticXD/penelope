@@ -501,7 +501,7 @@
       </section>
 
       <!-- PAGE 2: PUBLISHED WORKS -->
-      <section id="page-published" class="page-view hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 space-y-10">
+      <section id="page-published" class="page-view hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-24 pb-20 space-y-10">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-hairline">
           <div class="max-w-2xl">
             <p class="text-[10px] uppercase tracking-[0.3em] gold-text font-semibold mb-3">The Archive</p>
@@ -893,6 +893,12 @@
           <button type="button" id="readerBookmarkBtn" class="w-8 h-8 rounded-full btn-ghost flex items-center justify-center" title="Save work">
             <i data-lucide="bookmark" class="w-4 h-4"></i>
           </button>
+          <button type="button" id="readerEditBtn" class="w-8 h-8 rounded-full btn-ghost flex items-center justify-center hover:text-[var(--gold)]" title="Edit this piece">
+            <i data-lucide="pencil" class="w-4 h-4"></i>
+          </button>
+          <button type="button" id="readerDeleteBtn" class="w-8 h-8 rounded-full btn-ghost flex items-center justify-center hover:text-[var(--rose)]" title="Delete this piece">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
           <button type="button" id="readerShareBtn" class="w-8 h-8 rounded-full btn-ghost flex items-center justify-center" title="Copy citation">
             <i data-lucide="share-2" class="w-4 h-4"></i>
           </button>
@@ -964,14 +970,32 @@
       <div class="px-6 h-16 border-b border-hairline flex items-center justify-between shrink-0">
         <div>
           <h2 class="font-editorial text-2xl font-medium">Customize Penelope</h2>
-          <p class="text-[10px] uppercase tracking-[0.2em] gold-text">Full control • Titles, Photos, Slides, Motive &amp; Inbox</p>
+          <p class="text-[10px] uppercase tracking-[0.2em] flex items-center gap-2">
+            <span id="cloudStatusLabel" class="muted-text">● Connecting...</span>
+            <button type="button" id="adminLockBtn" class="hidden gold-text underline ml-1">Lock Studio</button>
+          </p>
         </div>
         <button type="button" id="closeStudioBtn" class="w-8 h-8 rounded-full btn-ghost flex items-center justify-center" aria-label="Close customize studio">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <div class="flex gap-5 px-6 border-b border-hairline text-xs uppercase tracking-[0.15em] overflow-x-auto no-scrollbar shrink-0">
+      <div id="adminPinGate" class="hidden p-8 sm:p-12 text-center space-y-5">
+        <div class="w-12 h-12 rounded-full mx-auto flex items-center justify-center border border-hairline gold-text" style="background: rgba(212,175,122,0.08);">
+          <i data-lucide="lock" class="w-5 h-5"></i>
+        </div>
+        <div class="space-y-1.5 max-w-md mx-auto">
+          <h3 class="font-editorial text-3xl font-medium">Team Editor Access</h3>
+          <p class="text-xs muted-text leading-relaxed">Enter your team Admin PIN to publish, edit, or delete live content for all visitors. (Default before you set a Cloudflare secret: <code>penelope2026</code>)</p>
+        </div>
+        <form id="adminPinForm" class="max-w-xs mx-auto flex flex-col gap-3">
+          <input id="adminPinInput" required type="password" placeholder="Enter Admin PIN" class="px-4 py-2.5 rounded-xl text-sm text-center tracking-widest" />
+          <button type="submit" class="px-6 py-2.5 rounded-full btn-gold text-xs uppercase tracking-[0.16em]">Unlock Live Studio</button>
+          <p id="adminPinError" class="hidden text-xs" style="color: var(--rose);">Incorrect PIN. Please try again.</p>
+        </form>
+      </div>
+
+      <div id="studioTabsBar" class="flex gap-5 px-6 border-b border-hairline text-xs uppercase tracking-[0.15em] overflow-x-auto no-scrollbar shrink-0">
         <button type="button" data-studio-tab="site" class="studio-tab py-3.5 border-b-2 border-[var(--gold)] gold-text whitespace-nowrap">Site &amp; About</button>
         <button type="button" data-studio-tab="slides" class="studio-tab py-3.5 border-b-2 border-transparent muted-text whitespace-nowrap">Slideshow</button>
         <button type="button" data-studio-tab="themes" class="studio-tab py-3.5 border-b-2 border-transparent muted-text whitespace-nowrap">Themes &amp; Club</button>
@@ -981,7 +1005,7 @@
         <button type="button" data-studio-tab="inbox" class="studio-tab py-3.5 border-b-2 border-transparent muted-text whitespace-nowrap">Inbox &amp; Export</button>
       </div>
 
-      <div class="overflow-y-auto p-6 flex-1 space-y-6">
+      <div id="studioBodyWrap" class="overflow-y-auto p-6 flex-1 space-y-6">
         <!-- Tab: Site & About -->
         <div id="studioTab-site">
           <form id="siteSettingsForm" class="space-y-4">
@@ -1092,8 +1116,16 @@
               <input id="pubImgUrl" type="url" placeholder="Photo URL (Pinterest / Pexels / direct link)" class="px-4 py-2.5 rounded-xl text-sm" />
               <input id="pubImgFile" type="file" accept="image/*" class="text-xs muted-text py-2 px-3 rounded-xl" />
             </div>
-            <button type="submit" class="px-6 py-2.5 rounded-full btn-gold text-xs uppercase tracking-[0.16em]">Publish Work</button>
+            <div class="flex items-center gap-3 flex-wrap">
+              <button type="submit" id="pubSubmitBtn" class="px-6 py-2.5 rounded-full btn-gold text-xs uppercase tracking-[0.16em]">Publish Work</button>
+              <button type="button" id="pubCancelEditBtn" class="hidden px-4 py-2.5 rounded-full btn-ghost text-xs">Cancel Edit</button>
+              <input type="hidden" id="pubEditId" value="" />
+            </div>
           </form>
+          <div class="mt-8 pt-6 border-t border-hairline space-y-3">
+            <div class="text-[10px] uppercase tracking-[0.2em] gold-text font-semibold">Manage Published Works (Edit / Delete)</div>
+            <div id="manageWorksList" class="space-y-2.5"></div>
+          </div>
         </div>
 
         <!-- Tab: Custom Sections Builder -->
@@ -1484,6 +1516,115 @@
 
     let heroTimer = null;
 
+    const ADMIN_PIN_KEY = "penelope_admin_pin_session";
+    let cloudAvailable = false;
+    let adminPin = "";
+    let syncTimer = null;
+
+    try { adminPin = sessionStorage.getItem(ADMIN_PIN_KEY) || ""; } catch (e) {}
+
+    function updateCloudBadge() {
+      const el = document.getElementById("cloudStatusLabel");
+      const lockBtn = document.getElementById("adminLockBtn");
+      if (!el) return;
+      if (cloudAvailable && adminPin) {
+        el.innerHTML = '<span style="color:#7CC992;">● Live Cloud Sync Active</span>';
+        lockBtn?.classList.remove("hidden");
+      } else if (cloudAvailable) {
+        el.innerHTML = '<span class="gold-text">● Cloud Connected (Locked)</span>';
+        lockBtn?.classList.add("hidden");
+      } else {
+        el.innerHTML = '<span class="muted-text">● Local Preview Mode</span>';
+        lockBtn?.classList.add("hidden");
+      }
+    }
+
+    function applyStudioLockUI() {
+      const locked = cloudAvailable && !adminPin;
+      document.getElementById("adminPinGate")?.classList.toggle("hidden", !locked);
+      document.getElementById("studioTabsBar")?.classList.toggle("hidden", locked);
+      document.getElementById("studioBodyWrap")?.classList.toggle("hidden", locked);
+      updateCloudBadge();
+      lucide.createIcons();
+    }
+
+    function pushCloudStateDebounced() {
+      if (!cloudAvailable || !adminPin) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(async () => {
+        try {
+          const res = await fetch("/api/data", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Admin-Pin": adminPin
+            },
+            body: JSON.stringify({
+              site: state.site,
+              slides: state.slides,
+              categories: state.categories,
+              works: state.works,
+              submissions: state.submissions,
+              volunteers: state.volunteers,
+              monthlyThemes: state.monthlyThemes,
+              activeThemeId: state.activeThemeId,
+              bookClub: state.bookClub,
+              bookClubMembers: state.bookClubMembers,
+              customSections: state.customSections
+            })
+          });
+          if (res.status === 401) {
+            adminPin = "";
+            try { sessionStorage.removeItem(ADMIN_PIN_KEY); } catch (e) {}
+            applyStudioLockUI();
+            toast("Admin PIN expired or changed. Please unlock again.");
+          } else if (res.ok) {
+            toast("Saved live for all visitors!");
+          }
+        } catch (e) { /* offline */ }
+      }, 250);
+    }
+
+    async function fetchCloudState() {
+      try {
+        const res = await fetch("/api/data", { cache: "no-store" });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (!json || !json.ok) return;
+        cloudAvailable = true;
+        if (json.data) {
+          const d = json.data;
+          if (d.site) state.site = { ...DEFAULT_SITE, ...d.site };
+          if (Array.isArray(d.slides) && d.slides.length) state.slides = d.slides;
+          if (Array.isArray(d.categories) && d.categories.length) state.categories = d.categories;
+          if (Array.isArray(d.works)) state.works = d.works;
+          if (Array.isArray(d.submissions)) state.submissions = d.submissions;
+          if (Array.isArray(d.volunteers)) state.volunteers = d.volunteers;
+          if (Array.isArray(d.monthlyThemes) && d.monthlyThemes.length) state.monthlyThemes = d.monthlyThemes;
+          if (d.activeThemeId) state.activeThemeId = d.activeThemeId;
+          if (d.bookClub) state.bookClub = { ...DEFAULT_BOOK_CLUB, ...d.bookClub };
+          if (Array.isArray(d.bookClubMembers)) state.bookClubMembers = d.bookClubMembers;
+          if (Array.isArray(d.customSections)) state.customSections = d.customSections;
+          renderAll();
+        }
+        updateCloudBadge();
+      } catch (e) {
+        cloudAvailable = false;
+        updateCloudBadge();
+      }
+    }
+
+    async function postPublic(endpoint, payload) {
+      if (!cloudAvailable) return;
+      try {
+        await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {}
+    }
+
     function loadState() {
       let saved = null;
       try {
@@ -1526,6 +1667,7 @@
           readerFontSize: state.readerFontSize
         }));
       } catch (e) { /* quota or storage disabled */ }
+      pushCloudStateDebounced();
     }
 
     function escapeHtml(str) {
@@ -1930,6 +2072,45 @@
       lucide.createIcons();
     }
 
+    function startEditWork(id) {
+      const w = state.works.find(x => x.id === id);
+      if (!w) return;
+      closeModal("readerModal");
+      openStudio("publish");
+      document.getElementById("pubEditId").value = w.id;
+      document.getElementById("pubTitle").value = w.title;
+      document.getElementById("pubAuthor").value = w.author;
+      document.getElementById("pubCategory").value = w.category;
+      document.getElementById("pubReadTime").value = w.readTime;
+      document.getElementById("pubTag").value = w.tag || "";
+      document.getElementById("pubExcerpt").value = w.excerpt;
+      document.getElementById("pubBody").value = Array.isArray(w.body) ? w.body.join("\n\n") : String(w.body || "");
+      document.getElementById("pubImgUrl").value = (w.image || "").startsWith("http") ? w.image : "";
+      document.getElementById("pubSubmitBtn").textContent = "Save Changes";
+      document.getElementById("pubCancelEditBtn").classList.remove("hidden");
+    }
+
+    function resetPublishForm() {
+      document.getElementById("publishForm").reset();
+      document.getElementById("pubEditId").value = "";
+      document.getElementById("pubSubmitBtn").textContent = "Publish Work";
+      document.getElementById("pubCancelEditBtn").classList.add("hidden");
+    }
+
+    function deleteWork(id) {
+      const w = state.works.find(x => x.id === id);
+      if (!w) return;
+      state.works = state.works.filter(x => x.id !== id);
+      state.bookmarks = state.bookmarks.filter(bid => bid !== id);
+      if (state.activeWorkId === id) {
+        state.activeWorkId = null;
+        closeModal("readerModal");
+      }
+      saveState();
+      renderAll();
+      toast(`Deleted “${w.title}”.`);
+    }
+
     function renderStudioManagers() {
       // Slides manager
       const slidesList = document.getElementById("manageSlidesList");
@@ -1983,7 +2164,10 @@
                 <div class="font-editorial text-xl font-medium truncate">${escapeHtml(s.title)}</div>
                 <div class="text-xs muted-text">${escapeHtml(s.author)} (${escapeHtml(s.email)})</div>
               </div>
-              <button type="button" data-promote-sub="${escapeHtml(s.id)}" class="px-4 py-2 rounded-full btn-gold text-[11px] uppercase tracking-[0.14em] shrink-0">Publish Now</button>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" data-promote-sub="${escapeHtml(s.id)}" class="px-4 py-2 rounded-full btn-gold text-[11px] uppercase tracking-[0.14em]">Publish Now</button>
+                <button type="button" data-del-sub="${escapeHtml(s.id)}" class="px-3 py-2 rounded-full btn-ghost text-[11px] hover:text-[var(--rose)]">Delete</button>
+              </div>
             </div>`).join("")
         : `<div class="text-xs soft-text">No submissions yet. Try submitting a piece on the Submissions page.</div>`;
 
@@ -2008,6 +2192,33 @@
         renderAll();
         toast(`Published “${sub.title}” to Published Works!`);
       }));
+
+      subList.querySelectorAll("[data-del-sub]").forEach(b => b.addEventListener("click", () => {
+        state.submissions = state.submissions.filter(x => x.id !== b.dataset.delSub);
+        saveState();
+        renderStudioManagers();
+        toast("Submission deleted.");
+      }));
+
+      // Manage Published Works list (Edit / Delete)
+      const worksMgr = document.getElementById("manageWorksList");
+      if (worksMgr) {
+        worksMgr.innerHTML = state.works.map(w => `
+          <div class="glass-panel rounded-xl px-4 py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-[10px] uppercase tracking-[0.16em] gold-text">${escapeHtml(w.category)} • ${formatDate(w.date)}</div>
+              <div class="font-editorial text-lg font-medium truncate">${escapeHtml(w.title)}</div>
+              <div class="text-xs muted-text truncate">${escapeHtml(w.author)}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" data-edit-work="${escapeHtml(w.id)}" class="px-3 py-1.5 rounded-full btn-ghost text-[11px] hover:text-[var(--gold)]">Edit</button>
+              <button type="button" data-del-work="${escapeHtml(w.id)}" class="px-3 py-1.5 rounded-full btn-ghost text-[11px] hover:text-[var(--rose)]">Delete</button>
+            </div>
+          </div>
+        `).join("");
+        worksMgr.querySelectorAll("[data-edit-work]").forEach(b => b.addEventListener("click", () => startEditWork(b.dataset.editWork)));
+        worksMgr.querySelectorAll("[data-del-work]").forEach(b => b.addEventListener("click", () => deleteWork(b.dataset.delWork)));
+      }
 
       // Inbox volunteers
       const volList = document.getElementById("inboxVolunteersList");
@@ -2035,6 +2246,7 @@
     function openStudio(tabName = "site") {
       switchStudioTab(tabName);
       openModal("studioModal");
+      applyStudioLockUI();
     }
 
     function switchStudioTab(tab) {
@@ -2179,6 +2391,7 @@
           }
           const target = bc.poll.find(x => x.id === id);
           if (target) target.votes++;
+          postPublic("/api/public/bookclub-vote", { voteId: id, prevId: state.votedPollId });
           state.votedPollId = id;
           saveState();
           renderBookClubPage();
@@ -2381,6 +2594,12 @@
       document.getElementById("readerBookmarkBtn").addEventListener("click", () => {
         if (state.activeWorkId) toggleBookmark(state.activeWorkId);
       });
+      document.getElementById("readerEditBtn").addEventListener("click", () => {
+        if (state.activeWorkId) startEditWork(state.activeWorkId);
+      });
+      document.getElementById("readerDeleteBtn").addEventListener("click", () => {
+        if (state.activeWorkId) deleteWork(state.activeWorkId);
+      });
       document.getElementById("readerShareBtn").addEventListener("click", () => {
         const w = state.works.find(x => x.id === state.activeWorkId);
         if (!w) return;
@@ -2435,31 +2654,50 @@
         toast("Added slide to slideshow!");
       });
 
-      // Studio: Publish work
+      // Studio: Publish or Edit work
+      document.getElementById("pubCancelEditBtn").addEventListener("click", resetPublishForm);
       document.getElementById("publishForm").addEventListener("submit", async e => {
         e.preventDefault();
+        const editId = document.getElementById("pubEditId").value;
         const uploaded = await readImageFile(document.getElementById("pubImgFile"));
         const url = document.getElementById("pubImgUrl").value.trim();
-        const newWork = {
-          id: "w-" + Date.now(),
-          title: document.getElementById("pubTitle").value.trim(),
-          author: document.getElementById("pubAuthor").value.trim(),
-          category: document.getElementById("pubCategory").value,
-          date: new Date().toISOString().slice(0, 10),
-          readTime: Math.max(1, parseInt(document.getElementById("pubReadTime").value, 10) || 5),
-          featured: true,
-          tag: document.getElementById("pubTag").value.trim() || "New",
-          image: uploaded || url || PHOTOS.candle,
-          excerpt: document.getElementById("pubExcerpt").value.trim(),
-          body: document.getElementById("pubBody").value.trim().split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
-        };
-        state.works.unshift(newWork);
-        saveState();
-        e.target.reset();
-        renderAll();
-        closeModal("studioModal");
-        navigate("published");
-        toast(`Published “${newWork.title}”!`);
+        const title = document.getElementById("pubTitle").value.trim();
+        const author = document.getElementById("pubAuthor").value.trim();
+        const category = document.getElementById("pubCategory").value;
+        const readTime = Math.max(1, parseInt(document.getElementById("pubReadTime").value, 10) || 5);
+        const tag = document.getElementById("pubTag").value.trim() || "New";
+        const excerpt = document.getElementById("pubExcerpt").value.trim();
+        const body = document.getElementById("pubBody").value.trim().split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+
+        if (editId) {
+          const idx = state.works.findIndex(x => x.id === editId);
+          if (idx !== -1) {
+            state.works[idx] = {
+              ...state.works[idx],
+              title, author, category, readTime, tag, excerpt, body,
+              image: uploaded || url || state.works[idx].image
+            };
+          }
+          saveState();
+          resetPublishForm();
+          renderAll();
+          toast(`Saved changes to “${title}”!`);
+        } else {
+          state.works.unshift({
+            id: "w-" + Date.now(),
+            title, author, category,
+            date: new Date().toISOString().slice(0, 10),
+            readTime, featured: true, tag,
+            image: uploaded || url || PHOTOS.candle,
+            excerpt, body
+          });
+          saveState();
+          resetPublishForm();
+          renderAll();
+          closeModal("studioModal");
+          navigate("published");
+          toast(`Published “${title}”!`);
+        }
       });
 
       // Studio: Add category
@@ -2481,7 +2719,7 @@
       // Volunteer Form
       document.getElementById("volunteerForm").addEventListener("submit", e => {
         e.preventDefault();
-        state.volunteers.unshift({
+        const volObj = {
           id: "vol-" + Date.now(),
           name: document.getElementById("volName").value.trim(),
           email: document.getElementById("volEmail").value.trim(),
@@ -2489,11 +2727,13 @@
           link: document.getElementById("volLink").value.trim(),
           note: document.getElementById("volNote").value.trim(),
           date: new Date().toISOString().slice(0, 10)
-        });
+        };
+        state.volunteers.unshift(volObj);
+        postPublic("/api/public/volunteer", volObj);
         saveState();
         e.target.reset();
         renderStudioManagers();
-        toast("Application received in Customize → Inbox!");
+        toast("Application sent to the editorial team!");
       });
 
       // Submission Form image preview
@@ -2508,7 +2748,7 @@
       document.getElementById("submissionForm").addEventListener("submit", e => {
         e.preventDefault();
         const url = document.getElementById("subImageUrl").value.trim();
-        state.submissions.unshift({
+        const subObj = {
           id: "sub-" + Date.now(),
           author: document.getElementById("subAuthor").value.trim(),
           email: document.getElementById("subEmail").value.trim(),
@@ -2518,7 +2758,9 @@
           body: document.getElementById("subBody").value.trim(),
           image: state.subUploadDataUrl || url || "",
           date: new Date().toISOString().slice(0, 10)
-        });
+        };
+        state.submissions.unshift(subObj);
+        postPublic("/api/public/submit", subObj);
         state.subUploadDataUrl = "";
         document.getElementById("subImagePreviewWrap").classList.add("hidden");
         saveState();
@@ -2602,13 +2844,15 @@
       // Book Club comment form
       document.getElementById("bcCommentForm").addEventListener("submit", e => {
         e.preventDefault();
-        state.bookClub.comments.unshift({
+        const cObj = {
           id: "c-" + Date.now(),
           name: document.getElementById("bcCommentName").value.trim(),
           tag: document.getElementById("bcCommentTag").value.trim(),
           text: document.getElementById("bcCommentText").value.trim(),
           date: new Date().toISOString().slice(0, 10)
-        });
+        };
+        state.bookClub.comments.unshift(cObj);
+        postPublic("/api/public/bookclub-comment", cObj);
         saveState();
         e.target.reset();
         renderBookClubPage();
@@ -2618,11 +2862,13 @@
       // Book Club join form
       document.getElementById("bcJoinForm").addEventListener("submit", e => {
         e.preventDefault();
-        state.bookClubMembers.unshift({
+        const mObj = {
           name: document.getElementById("bcJoinName").value.trim(),
           email: document.getElementById("bcJoinEmail").value.trim(),
           date: new Date().toISOString().slice(0, 10)
-        });
+        };
+        state.bookClubMembers.unshift(mObj);
+        postPublic("/api/public/bookclub-join", mObj);
         saveState();
         e.target.reset();
         renderBookClubPage();
@@ -2667,10 +2913,42 @@
       });
     }
 
+    document.getElementById("adminPinForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const inputPin = document.getElementById("adminPinInput").value.trim();
+      const errEl = document.getElementById("adminPinError");
+      errEl.classList.add("hidden");
+      try {
+        const res = await fetch("/api/auth", {
+          method: "POST",
+          headers: { "X-Admin-Pin": inputPin }
+        });
+        if (res.ok) {
+          adminPin = inputPin;
+          try { sessionStorage.setItem(ADMIN_PIN_KEY, adminPin); } catch (err) {}
+          document.getElementById("adminPinInput").value = "";
+          applyStudioLockUI();
+          toast("Live Studio unlocked!");
+        } else {
+          errEl.classList.remove("hidden");
+        }
+      } catch (err) {
+        errEl.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("adminLockBtn").addEventListener("click", () => {
+      adminPin = "";
+      try { sessionStorage.removeItem(ADMIN_PIN_KEY); } catch (err) {}
+      applyStudioLockUI();
+      toast("Studio locked.");
+    });
+
     loadState();
     initEvents();
     renderAll();
     restartHeroTimer();
+    fetchCloudState();
   </script>
 </body>
 </html>

@@ -1,8 +1,16 @@
 {
   "name": "penelope-github",
+  "main": "worker.js",
   "compatibility_date": "2026-12-17",
   "assets": {
     "directory": ".",
+    "binding": "ASSETS",
     "not_found_handling": "single-page-application"
-  }
+  },
+  "kv_namespaces": [
+    {
+      "binding": "PENELOPE_KV",
+      "id": "REPLACE_WITH_YOUR_KV_ID"
+    }
+  ]
 }
