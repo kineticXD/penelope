@@ -1,0 +1,2676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Penelope: Voices and Verses — Literary &amp; Cultural Magazine</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg-base: #070609;
+      --bg-gradient:
+        radial-gradient(ellipse 80% 55% at 15% 0%, rgba(114, 52, 62, 0.24), transparent 60%),
+        radial-gradient(ellipse 65% 50% at 88% 12%, rgba(212, 175, 122, 0.12), transparent 58%),
+        radial-gradient(ellipse 70% 60% at 50% 100%, rgba(34, 48, 66, 0.34), transparent 65%),
+        linear-gradient(180deg, #070609 0%, #0D0B11 46%, #08090C 100%);
+      --surface: rgba(20, 17, 24, 0.72);
+      --surface-solid: #120F16;
+      --surface-hover: rgba(30, 26, 36, 0.86);
+      --ink: #F5F0E7;
+      --ink-muted: #A9A094;
+      --ink-soft: #7B7369;
+      --gold: #D4AF7A;
+      --gold-dim: rgba(212, 175, 122, 0.24);
+      --rose: #B46A63;
+      --border: rgba(245, 240, 231, 0.1);
+      --border-strong: rgba(212, 175, 122, 0.36);
+      --glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-base);
+      background-image: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--ink);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Subtle archival paper grain overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .app-shell { position: relative; z-index: 2; }
+
+    .font-editorial { font-family: 'Cormorant Garamond', Georgia, serif; }
+    .font-display { font-family: 'Playfair Display', Georgia, serif; }
+
+    .glass-panel {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+    }
+
+    .nav-blur {
+      background: rgba(8, 7, 11, 0.78);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .gold-text { color: var(--gold); }
+    .muted-text { color: var(--ink-muted); }
+    .soft-text { color: var(--ink-soft); }
+    .border-hairline { border-color: var(--border); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #E2C391 0%, #C59B62 100%);
+      color: #14100B;
+      font-weight: 600;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+    .btn-gold:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 28px rgba(212, 175, 122, 0.28);
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.02);
+      transition: all 0.2s ease;
+    }
+    .btn-ghost:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(212, 175, 122, 0.06);
+    }
+
+    .nav-link {
+      position: relative;
+      color: var(--ink-muted);
+      transition: color 0.2s ease;
+      white-space: nowrap;
+    }
+    .nav-link:hover, .nav-link.active { color: var(--ink); }
+    .nav-link.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -6px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    /* Cinematic hero slideshow */
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: scale(1.045);
+      transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1), transform 7s ease-out;
+      pointer-events: none;
+    }
+    .hero-slide.active {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    .hero-vignette {
+      background:
+        linear-gradient(90deg, rgba(7, 6, 9, 0.92) 0%, rgba(7, 6, 9, 0.62) 45%, rgba(7, 6, 9, 0.24) 100%),
+        linear-gradient(180deg, rgba(7, 6, 9, 0.4) 0%, rgba(7, 6, 9, 0.15) 45%, rgba(7, 6, 9, 0.94) 100%);
+    }
+
+    /* Article cards */
+    .work-card {
+      background: linear-gradient(180deg, rgba(22, 19, 27, 0.78) 0%, rgba(13, 12, 17, 0.92) 100%);
+      border: 1px solid var(--border);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.32s ease, box-shadow 0.32s ease;
+    }
+    .work-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-strong);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
+    }
+    .work-card img {
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .work-card:hover img {
+      transform: scale(1.055);
+    }
+
+    /* Category pills */
+    .cat-pill {
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      background: rgba(255, 255, 255, 0.02);
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .cat-pill:hover {
+      border-color: var(--gold-dim);
+      color: var(--ink);
+    }
+    .cat-pill.active {
+      background: linear-gradient(135deg, rgba(212, 175, 122, 0.2), rgba(180, 106, 99, 0.16));
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .drop-cap::first-letter {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      float: left;
+      font-size: 4.1rem;
+      line-height: 0.78;
+      padding-right: 0.6rem;
+      padding-top: 0.25rem;
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    .page-view { animation: pageFade 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes pageFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-backdrop {
+      background: rgba(5, 4, 7, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 120;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .gold-rule {
+      height: 1px;
+      background: linear-gradient(90deg, rgba(212, 175, 122, 0.55), rgba(212, 175, 122, 0.08), transparent);
+    }
+    .gold-rule-center {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(212, 175, 122, 0.45), transparent);
+    }
+
+    input, textarea, select {
+      background: rgba(10, 9, 13, 0.72);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+    input::placeholder, textarea::placeholder { color: var(--ink-soft); }
+    select option { background: #141118; color: #F5F0E7; }
+
+    .nav-dropdown { position: relative; }
+    .nav-dropdown-menu {
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      min-width: 240px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 60;
+      padding-top: 14px;
+    }
+    .nav-dropdown:hover .nav-dropdown-menu,
+    .nav-dropdown.open .nav-dropdown-menu {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .poll-bar-fill {
+      background: linear-gradient(90deg, rgba(212, 175, 122, 0.75), rgba(180, 106, 99, 0.65));
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell min-h-screen flex flex-col">
+
+    <!-- Navigation Header -->
+    <header class="sticky top-0 z-40 nav-blur">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-20 flex items-center justify-between gap-4">
+        <!-- Brand -->
+        <button type="button" data-nav="home" class="text-left group focus:outline-none shrink-0">
+          <div class="flex items-baseline gap-2">
+            <span id="brandNameHeader" class="font-editorial text-3xl sm:text-[34px] font-semibold tracking-wide leading-none group-hover:text-[var(--gold)] transition-colors">
+              Penelope
+            </span>
+          </div>
+          <div id="brandSubHeader" class="text-[9px] sm:text-[10px] uppercase tracking-[0.34em] gold-text mt-1 leading-none">
+            Voices and Verses
+          </div>
+        </button>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden lg:flex items-center gap-6 xl:gap-7 text-[11px] uppercase tracking-[0.18em] font-medium" aria-label="Main navigation">
+          <button type="button" data-nav="home" class="nav-link active">Home</button>
+          <div class="nav-dropdown" id="curationsDropdown">
+            <button type="button" data-nav="published" class="nav-link inline-flex items-center gap-1">
+              <span>Published Curations</span>
+              <i data-lucide="chevron-down" class="w-3 h-3 opacity-70"></i>
+            </button>
+            <div class="nav-dropdown-menu">
+              <div class="glass-panel rounded-2xl p-2.5 shadow-2xl border border-hairline" style="background: rgba(13, 11, 17, 0.96);" id="navGenreDropdownList"></div>
+            </div>
+          </div>
+          <button type="button" data-nav="bookclub" class="nav-link">Book Club</button>
+          <button type="button" data-nav="about" class="nav-link">About &amp; Motive</button>
+          <button type="button" data-nav="volunteers" class="nav-link">Volunteers</button>
+          <span id="customDesktopNavLinks" class="contents"></span>
+          <button type="button" data-nav="submit" class="nav-link">Submissions</button>
+        </nav>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="openLightboxBtn" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full btn-ghost text-[11px] uppercase tracking-[0.14em]" title="Open Gallery Slideshow">
+            <i data-lucide="play" class="w-3.5 h-3.5 gold-text"></i>
+            <span class="hidden md:inline">Slideshow</span>
+          </button>
+          <button type="button" id="openBookmarksBtn" class="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-full btn-ghost text-[11px] uppercase tracking-[0.14em]" title="Reading List">
+            <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+            <span id="bookmarkBadge" class="hidden text-[10px] font-semibold gold-text">0</span>
+          </button>
+          <button type="button" id="openStudioBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full btn-gold text-[11px] uppercase tracking-[0.14em]">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Customize</span>
+          </button>
+          <button type="button" id="mobileMenuBtn" class="lg:hidden w-9 h-9 rounded-full btn-ghost flex items-center justify-center" aria-label="Open menu">
+            <i data-lucide="menu" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobileNavPanel" class="hidden lg:hidden border-t border-hairline px-5 py-4 space-y-2" style="background: rgba(10, 9, 13, 0.96);">
+        <button type="button" data-nav="home" class="block w-full text-left py-2 text-xs uppercase tracking-[0.2em] nav-link">Home</button>
+        <button type="button" data-nav="published" class="block w-full text-left py-2 text-xs uppercase tracking-[0.2em] nav-link">Published Curations</button>
+        <button type="button" data-nav="bookclub" class="block w-full text-left py-2 text-xs uppercase tracking-[0.2em] nav-link">Book Club &amp; Community</button>
+        <button type="button" data-nav="about" class="block w-full text-left py-2 text-xs uppercase tracking-[0.2em] nav-link">About &amp; Motive</button>
+        <button type="button" data-nav="volunteers" class="block w-full text-left py-2 text-xs uppercase tracking-[0.2em] nav-link">Volunteers</button>
+        <div id="customMobileNavLinks" class="space-y-2"></div>
+        <button type="button" data-nav="submit" class="block w-full text-left py-2 text-xs uppercase tracking-[0.2em] nav-link">Submissions</button>
+        <button type="button" id="mobileLightboxBtn" class="block w-full text-left py-2 text-xs uppercase tracking-[0.2em] gold-text">Open Slideshow Gallery</button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1">
+
+      <!-- PAGE 1: HOME -->
+      <section id="page-home" class="page-view">
+        <!-- Cinematic Full-Bleed Hero Slideshow -->
+        <div class="relative w-full h-[78vh] min-h-[540px] max-h-[820px] overflow-hidden border-b border-hairline">
+          <div id="heroSlidesContainer" class="absolute inset-0"></div>
+          <div class="hero-vignette absolute inset-0 pointer-events-none"></div>
+
+          <!-- Slide Content Overlay -->
+          <div class="relative z-10 h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 flex flex-col justify-end pb-14 sm:pb-20">
+            <div class="max-w-3xl">
+              <div class="flex items-center gap-3 mb-5">
+                <span id="heroSlideTag" class="text-[10px] sm:text-[11px] uppercase tracking-[0.3em] gold-text font-medium"></span>
+                <span class="w-10 h-px" style="background: var(--gold-dim);"></span>
+                <span id="heroSlideIndex" class="text-[11px] tracking-[0.24em] muted-text font-medium">01 / 04</span>
+              </div>
+              <h1 id="heroSlideTitle" class="font-editorial text-4xl sm:text-6xl lg:text-7xl font-medium leading-[1.03] tracking-tight mb-5"></h1>
+              <p id="heroSlideDesc" class="text-sm sm:text-base muted-text leading-relaxed max-w-xl mb-8"></p>
+              <div class="flex flex-wrap items-center gap-3">
+                <button type="button" id="heroReadBtn" class="px-6 py-3 rounded-full btn-gold text-xs uppercase tracking-[0.18em] inline-flex items-center gap-2">
+                  <span>Explore Issue</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+                <button type="button" id="heroOpenSlideshowBtn" class="px-5 py-3 rounded-full btn-ghost text-xs uppercase tracking-[0.18em] inline-flex items-center gap-2">
+                  <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                  <span>Gallery Popup</span>
+                </button>
+                <button type="button" data-studio-jump="slides" class="px-4 py-3 rounded-full text-xs muted-text hover:text-[var(--gold)] transition-colors inline-flex items-center gap-1.5">
+                  <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                  <span>Edit Slide</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Slide Controls Bottom Right -->
+            <div class="mt-8 sm:mt-0 sm:absolute sm:right-6 lg:right-10 sm:bottom-16 flex items-center gap-3">
+              <button type="button" id="heroPrevBtn" class="w-10 h-10 rounded-full btn-ghost flex items-center justify-center" aria-label="Previous slide">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <button type="button" id="heroAutoplayBtn" class="w-10 h-10 rounded-full btn-ghost flex items-center justify-center" title="Toggle autoplay" aria-label="Toggle autoplay">
+                <i data-lucide="pause" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" id="heroNextBtn" class="w-10 h-10 rounded-full btn-ghost flex items-center justify-center" aria-label="Next slide">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Dots -->
+          <div id="heroDots" class="absolute bottom-5 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2"></div>
+        </div>
+
+        <!-- Monthly Theme Spotlight Band -->
+        <div class="border-b border-hairline" style="background: linear-gradient(90deg, rgba(28, 19, 25, 0.72), rgba(14, 13, 20, 0.85), rgba(25, 20, 16, 0.72));">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-12">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div class="max-w-2xl">
+                <div class="flex items-center gap-3 mb-2">
+                  <span class="text-[10px] uppercase tracking-[0.3em] gold-text font-semibold">Monthly Theme</span>
+                  <span class="w-8 h-px" style="background: var(--gold-dim);"></span>
+                  <span id="activeThemeMonth" class="text-[11px] uppercase tracking-[0.2em] muted-text"></span>
+                </div>
+                <h2 id="activeThemeTitle" class="font-editorial text-3xl sm:text-4xl font-medium mb-2"></h2>
+                <p id="activeThemeDesc" class="text-sm muted-text leading-relaxed"></p>
+              </div>
+              <div class="flex flex-col sm:items-end gap-3 shrink-0">
+                <div id="monthlyThemePills" class="flex flex-wrap gap-2"></div>
+                <div class="flex items-center gap-3">
+                  <button type="button" data-nav="submit" class="text-xs uppercase tracking-[0.18em] gold-text hover:opacity-80 inline-flex items-center gap-1">
+                    <span>Write for this theme</span>
+                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <span class="opacity-25">•</span>
+                  <button type="button" data-studio-jump="themes" class="text-xs muted-text hover:text-[var(--gold)]">Edit theme</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Editorial Intro & Motive Teaser -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-20 sm:py-24">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+            <div class="lg:col-span-5">
+              <p class="text-[10px] uppercase tracking-[0.3em] gold-text font-semibold mb-3">Our Manifesto</p>
+              <h2 id="homeIntroTitle" class="font-editorial text-4xl sm:text-5xl font-medium leading-[1.08] mb-5"></h2>
+              <div class="gold-rule w-32 mb-6"></div>
+              <button type="button" data-nav="about" class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] gold-text hover:opacity-80 transition-opacity">
+                <span>Read Our Introduction &amp; Motive</span>
+                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="lg:col-span-7">
+              <p id="homeIntroBody" class="font-editorial text-xl sm:text-2xl leading-[1.58] muted-text"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Featured Published Works Section -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pb-20 sm:pb-24">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.3em] gold-text font-semibold mb-2">Issue I • Curated Selections</p>
+              <h2 class="font-editorial text-4xl sm:text-5xl font-medium leading-none">Published Curations</h2>
+            </div>
+            <button type="button" data-nav="published" class="btn-ghost px-5 py-2.5 rounded-full text-xs uppercase tracking-[0.18em] inline-flex items-center gap-2 self-start sm:self-auto">
+              <span>View Full Archive</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div id="homeFeaturedGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+
+        <!-- Interactive Visual Moodboard Strip -->
+        <div class="border-y border-hairline py-16 sm:py-20" style="background: linear-gradient(180deg, rgba(16,13,20,0.6), rgba(9,8,12,0.85));">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+              <div>
+                <p class="text-[10px] uppercase tracking-[0.3em] gold-text font-semibold mb-2">Visual Folio</p>
+                <h2 class="font-editorial text-3xl sm:text-4xl font-medium">Frames &amp; Ephemera</h2>
+              </div>
+              <button type="button" id="openLightboxFromStripBtn" class="text-xs uppercase tracking-[0.18em] gold-text inline-flex items-center gap-1.5 hover:opacity-80">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>Launch Cinematic Slideshow</span>
+              </button>
+            </div>
+            <div id="homeGalleryStrip" class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4"></div>
+          </div>
+        </div>
+
+        <!-- Dual Callout: Volunteers & Submissions -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-20 sm:py-24">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="glass-panel rounded-2xl p-8 sm:p-10 flex flex-col justify-between gap-6 relative overflow-hidden">
+              <div class="absolute -right-12 -top-12 w-40 h-40 rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(212,175,122,0.16), transparent 70%);"></div>
+              <div>
+                <p class="text-[10px] uppercase tracking-[0.28em] gold-text font-semibold mb-3">Open Call • Contributors</p>
+                <h3 class="font-editorial text-3xl sm:text-4xl font-medium mb-3">Submit Your Voices &amp; Verses</h3>
+                <p class="text-sm muted-text leading-relaxed">Fiction, poetry, essays, translations, essays on cinema, handwritten letters, and visual photography—we read every submission with care.</p>
+              </div>
+              <button type="button" data-nav="submit" class="self-start px-6 py-3 rounded-full btn-gold text-xs uppercase tracking-[0.18em] inline-flex items-center gap-2">
+                <span>Submission Desk</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-8 sm:p-10 flex flex-col justify-between gap-6 relative overflow-hidden">
+              <div class="absolute -right-12 -top-12 w-40 h-40 rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(180,106,99,0.2), transparent 70%);"></div>
+              <div>
+                <p class="text-[10px] uppercase tracking-[0.28em] gold-text font-semibold mb-3">Masthead • Join Us</p>
+                <h3 class="font-editorial text-3xl sm:text-4xl font-medium mb-3">Volunteer With Penelope</h3>
+                <p class="text-sm muted-text leading-relaxed">Editors, readers, visual curators, designers, and translators—help weave an independent literary home that belongs to its community.</p>
+              </div>
+              <button type="button" data-nav="volunteers" class="self-start px-6 py-3 rounded-full btn-ghost text-xs uppercase tracking-[0.18em] inline-flex items-center gap-2">
+                <span>Explore Roles</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: PUBLISHED WORKS -->
+      <section id="page-published" class="page-view hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 space-y-10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-hairline">
+          <div class="max-w-2xl">
+            <p class="text-[10px] uppercase tracking-[0.3em] gold-text font-semibold mb-3">The Archive</p>
+            <h1 class="font-editorial text-5xl sm:text-6xl font-medium leading-[1.04] mb-3">Published Curations</h1>
+            <p class="text-sm muted-text leading-relaxed">Every essay, poem, translation, story, and visual folio woven into Penelope: Voices and Verses.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="layoutGridBtn" class="px-3.5 py-2 rounded-full btn-ghost text-xs inline-flex items-center gap-1.5" title="Editorial Grid">
+              <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+              <span>Grid</span>
+            </button>
+            <button type="button" id="layoutIndexBtn" class="px-3.5 py-2 rounded-full btn-ghost text-xs inline-flex items-center gap-1.5" title="Compact Index">
+              <i data-lucide="list" class="w-3.5 h-3.5"></i>
+              <span>Index</span>
+            </button>
+            <button type="button" data-studio-jump="publish" class="px-4 py-2 rounded-full btn-gold text-xs uppercase tracking-[0.14em] inline-flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Add Work</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Bar -->
+        <div id="categoryStrip" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2"></div>
+
+        <!-- Search & Sort -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="relative flex-1 max-w-md">
+            <i data-lucide="search" class="w-4 h-4 soft-text absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="searchInput" type="text" placeholder="Search titles, authors, categories, or tags..." class="w-full pl-11 pr-9 py-2.5 rounded-full text-sm" />
+            <button type="button" id="clearSearchBtn" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 muted-text hover:text-[var(--ink)]" aria-label="Clear search">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <span id="publishedCountLabel" class="muted-text">0 pieces</span>
+            <select id="sortSelect" class="px-4 py-2.5 rounded-full text-xs cursor-pointer">
+              <option value="featured">Curated Order</option>
+              <option value="newest">Newest First</option>
+              <option value="shortest">Shortest Read</option>
+              <option value="longest">Longest Read</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Works Output -->
+        <div id="publishedGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        <div id="publishedIndexList" class="hidden space-y-2"></div>
+        <div id="publishedEmpty" class="hidden glass-panel rounded-2xl p-14 text-center">
+          <p class="font-editorial text-3xl mb-2">No pieces in this shelf yet</p>
+          <p class="text-sm muted-text mb-6">Clear your filter or publish a new piece from the Customize Studio.</p>
+          <button type="button" id="resetFilterBtn" class="px-5 py-2.5 rounded-full btn-ghost text-xs uppercase tracking-[0.16em]">Show All Works</button>
+        </div>
+      </section>
+
+      <!-- PAGE 2B: BOOK CLUB & COMMUNITY -->
+      <section id="page-bookclub" class="page-view hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 space-y-16">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div class="max-w-3xl">
+            <p class="text-[10px] uppercase tracking-[0.3em] gold-text font-semibold mb-3">Community Circle</p>
+            <h1 class="font-editorial text-5xl sm:text-6xl font-medium leading-[1.04] mb-4">The Penelope Book Club</h1>
+            <p class="text-sm sm:text-base muted-text leading-relaxed">
+              A warm, unhurried reading circle where members read one chosen book each month, trade underlined passages, debate endings, and vote on the next read together.
+            </p>
+          </div>
+          <button type="button" data-studio-jump="themes" class="btn-ghost px-4 py-2 rounded-full text-xs uppercase tracking-[0.14em] self-start md:self-auto inline-flex items-center gap-1.5">
+            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            <span>Edit Monthly Pick</span>
+          </button>
+        </div>
+
+        <!-- Book of the Month Spotlight -->
+        <div class="glass-panel rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+          <div class="lg:col-span-5 relative min-h-[300px] lg:min-h-[420px]" style="background: radial-gradient(circle at 60% 35%, rgba(212,175,122,0.25), rgba(16,12,20,0.96));">
+            <img id="bcCoverImg" src="" alt="" onerror="this.style.display='none'" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(180deg, transparent 50%, rgba(7,6,9,0.8) 100%);"></div>
+            <div class="absolute bottom-5 left-5 right-5 flex items-center justify-between text-[10px] uppercase tracking-[0.22em] gold-text font-semibold">
+              <span>Current Read</span>
+              <span id="bcMeetingBadge"></span>
+            </div>
+          </div>
+          <div class="lg:col-span-7 p-7 sm:p-10 lg:p-12 flex flex-col justify-between gap-6">
+            <div>
+              <div class="text-[10px] uppercase tracking-[0.26em] gold-text font-semibold mb-2" id="bcMonthLabel"></div>
+              <h2 id="bcBookTitle" class="font-editorial text-4xl sm:text-5xl font-medium leading-tight mb-2"></h2>
+              <p id="bcBookAuthor" class="text-sm muted-text mb-5"></p>
+              <p id="bcBookDesc" class="font-editorial text-xl leading-relaxed muted-text mb-6"></p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs" id="bcScheduleGrid"></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 pt-4 border-t border-hairline">
+              <a href="#bookclubJoinBox" class="px-6 py-3 rounded-full btn-gold text-xs uppercase tracking-[0.18em] inline-flex items-center gap-2">
+                <span>Join This Month’s Circle</span>
+                <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+              </a>
+              <span class="text-xs soft-text" id="bcMemberCountLabel"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Poll + Discussion Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <!-- Next Month Poll -->
+          <div class="lg:col-span-5 glass-panel rounded-3xl p-7 space-y-5 h-fit">
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.26em] gold-text font-semibold mb-1.5">Community Vote</p>
+              <h3 class="font-editorial text-3xl font-medium">Vote for Next Month’s Read</h3>
+              <p class="text-xs muted-text mt-1">Pick one title below—your vote updates the live tally instantly.</p>
+            </div>
+            <div id="bcPollList" class="space-y-3"></div>
+          </div>
+
+          <!-- Discussion Board -->
+          <div class="lg:col-span-7 glass-panel rounded-3xl p-7 space-y-6">
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.26em] gold-text font-semibold mb-1.5">Discussion Table</p>
+              <h3 class="font-editorial text-3xl font-medium">Share a Note, Quote, or Thought</h3>
+            </div>
+            <form id="bcCommentForm" class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input id="bcCommentName" required type="text" placeholder="Your name *" class="px-4 py-2.5 rounded-xl text-sm" />
+                <input id="bcCommentTag" type="text" placeholder="Chapter or topic (optional)" class="px-4 py-2.5 rounded-xl text-sm" />
+              </div>
+              <textarea id="bcCommentText" required rows="3" placeholder="What line stayed with you? Drop a favorite quote or reflection..." class="w-full px-4 py-2.5 rounded-xl text-sm"></textarea>
+              <button type="submit" class="px-5 py-2.5 rounded-full btn-gold text-xs uppercase tracking-[0.16em]">Post to Discussion</button>
+            </form>
+            <div class="gold-rule"></div>
+            <div id="bcCommentsList" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- Join Form -->
+        <div id="bookclubJoinBox" class="glass-panel rounded-3xl p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-5 space-y-2">
+            <p class="text-[10px] uppercase tracking-[0.26em] gold-text font-semibold">Membership • Free</p>
+            <h3 class="font-editorial text-3xl sm:text-4xl font-medium">Save Your Seat in the Circle</h3>
+            <p class="text-xs muted-text leading-relaxed">Sign up to receive the monthly reading schedule, discussion prompts, and meeting invite.</p>
+          </div>
+          <form id="bcJoinForm" class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="bcJoinName" required type="text" placeholder="Your name *" class="px-4 py-2.5 rounded-xl text-sm" />
+            <input id="bcJoinEmail" required type="email" placeholder="Email *" class="px-4 py-2.5 rounded-xl text-sm" />
+            <button type="submit" class="px-5 py-2.5 rounded-full btn-gold text-xs uppercase tracking-[0.16em]">Join Book Club</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- PAGE 3: ABOUT & MOTIVE -->
+      <section id="page-about" class="page-view hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 space-y-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div class="lg:col-span-6 space-y-6">
+            <p class="text-[10px] uppercase tracking-[0.3em] gold-text font-semibold">About Penelope</p>
+            <h1 id="aboutHeadline" class="font-editorial text-5xl sm:text-6xl font-medium leading-[1.04]"></h1>
+            <div class="gold-rule w-40"></div>
+            <p id="aboutIntroText" class="font-editorial text-xl sm:text-2xl leading-[1.6] muted-text"></p>
+            <button type="button" data-studio-jump="site" class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] gold-text hover:opacity-80">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              <span>Edit Introduction &amp; Motive</span>
+            </button>
+          </div>
+          <div class="lg:col-span-6">
+            <div class="rounded-2xl overflow-hidden border border-hairline aspect-[4/5] max-h-[560px] w-full shadow-2xl relative">
+              <img id="aboutHeroPhoto" src="" alt="" onerror="this.style.display='none'" class="w-full h-full object-cover" />
+              <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(180deg, transparent 55%, rgba(7,6,9,0.75) 100%);"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Our Motive -->
+        <div class="glass-panel rounded-3xl p-8 sm:p-14">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div class="lg:col-span-4">
+              <p class="text-[10px] uppercase tracking-[0.3em] gold-text font-semibold mb-2">Our Motive</p>
+              <h2 class="font-editorial text-4xl font-medium leading-tight">Why We Gather Voices &amp; Verses</h2>
+            </div>
+            <div class="lg:col-span-8 space-y-5 font-editorial text-xl leading-[1.68] muted-text" id="aboutMotiveContainer"></div>
+          </div>
+        </div>
+
+        <!-- Four Pillars -->
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.3em] gold-text font-semibold mb-2">Editorial Ethos</p>
+          <h2 class="font-editorial text-4xl font-medium mb-8">Four Threads That Hold Us</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="glass-panel rounded-2xl p-6 space-y-3">
+              <span class="font-editorial text-3xl gold-text">01</span>
+              <h3 class="font-display text-lg font-medium">Unhurried Craft</h3>
+              <p class="text-xs muted-text leading-relaxed">We publish work meant to be reread on a quiet evening—not skimmed for a click.</p>
+            </div>
+            <div class="glass-panel rounded-2xl p-6 space-y-3">
+              <span class="font-editorial text-3xl gold-text">02</span>
+              <h3 class="font-display text-lg font-medium">Wide Categories</h3>
+              <p class="text-xs muted-text leading-relaxed">Poetry beside journalism, translations beside visual essays—every voice finds its proper shelf.</p>
+            </div>
+            <div class="glass-panel rounded-2xl p-6 space-y-3">
+              <span class="font-editorial text-3xl gold-text">03</span>
+              <h3 class="font-display text-lg font-medium">Human Photography</h3>
+              <p class="text-xs muted-text leading-relaxed">Real photographs, archival aesthetics, and curated art—never hollow, synthetic visuals.</p>
+            </div>
+            <div class="glass-panel rounded-2xl p-6 space-y-3">
+              <span class="font-editorial text-3xl gold-text">04</span>
+              <h3 class="font-display text-lg font-medium">Independent Forever</h3>
+              <p class="text-xs muted-text leading-relaxed">Zero paywalls, full creative ownership, and powered by writers and volunteers who care.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 4: VOLUNTEERS -->
+      <section id="page-volunteers" class="page-view hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 space-y-16">
+        <div class="max-w-3xl">
+          <p class="text-[10px] uppercase tracking-[0.3em] gold-text font-semibold mb-3">Join the Masthead</p>
+          <h1 class="font-editorial text-5xl sm:text-6xl font-medium leading-[1.04] mb-4">Volunteers &amp; Editorial Crew</h1>
+          <p class="text-sm sm:text-base muted-text leading-relaxed">
+            Penelope: Voices and Verses is built by passionate students, readers, writers, artists, and designers. No gatekeeping—if you love literature and want to shape an independent publication, there is a chair waiting for you.
+          </p>
+        </div>
+
+        <!-- Open Roles -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="volunteerRolesGrid"></div>
+
+        <!-- Volunteer Application Form -->
+        <div class="glass-panel rounded-3xl p-7 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-10">
+          <div class="lg:col-span-5 space-y-4">
+            <p class="text-[10px] uppercase tracking-[0.28em] gold-text font-semibold">Application</p>
+            <h2 class="font-editorial text-4xl font-medium leading-tight">Weave Your Name Into the Team</h2>
+            <p class="text-sm muted-text leading-relaxed">
+              Tell us which role excites you and a book, poem, or project that moved you recently. Applications are saved directly in the Studio Inbox for review (and you can hook this form to Formspree or Google Forms once live).
+            </p>
+            <div class="gold-rule w-28 pt-2"></div>
+            <p class="text-xs soft-text">Typical commitment: 2–4 flexible hours a week, fully remote.</p>
+          </div>
+          <form id="volunteerForm" class="lg:col-span-7 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[11px] uppercase tracking-[0.14em] muted-text mb-1.5" for="volName">Full Name *</label>
+                <input id="volName" required type="text" placeholder="Your name" class="w-full px-4 py-2.5 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] uppercase tracking-[0.14em] muted-text mb-1.5" for="volEmail">Email *</label>
+                <input id="volEmail" required type="email" placeholder="you@example.com" class="w-full px-4 py-2.5 rounded-xl text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[11px] uppercase tracking-[0.14em] muted-text mb-1.5" for="volRole">Preferred Role *</label>
+                <select id="volRole" required class="w-full px-4 py-2.5 rounded-xl text-sm"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] uppercase tracking-[0.14em] muted-text mb-1.5" for="volLink">Portfolio / Instagram (Optional)</label>
+                <input id="volLink" type="text" placeholder="https://..." class="w-full px-4 py-2.5 rounded-xl text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-[0.14em] muted-text mb-1.5" for="volNote">Why would you like to volunteer? *</label>
+              <textarea id="volNote" required rows="4" placeholder="Share a bit about yourself, your interests, or the categories you'd love to read..." class="w-full px-4 py-3 rounded-xl text-sm"></textarea>
+            </div>
+            <button type="submit" class="px-7 py-3 rounded-full btn-gold text-xs uppercase tracking-[0.18em]">Send Volunteer Application</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- PAGE 5: SUBMISSIONS -->
+      <section id="page-submit" class="page-view hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 space-y-14">
+        <div class="max-w-3xl">
+          <p class="text-[10px] uppercase tracking-[0.3em] gold-text font-semibold mb-3">Open Submissions</p>
+          <h1 class="font-editorial text-5xl sm:text-6xl font-medium leading-[1.04] mb-4">Submit Your Material</h1>
+          <p class="text-sm sm:text-base muted-text leading-relaxed">
+            Whether it is a three-line poem written at 2 a.m., a deeply reported essay, a translated short story, or a moody photograph you love—send it to our editorial desk. Contributors retain full rights to their work.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <!-- Guidelines Sidebar -->
+          <div class="lg:col-span-4 space-y-5">
+            <div class="glass-panel rounded-2xl p-6 space-y-4">
+              <h2 class="font-editorial text-2xl font-medium gold-text">What We Read</h2>
+              <ul class="space-y-3 text-xs muted-text leading-relaxed">
+                <li class="flex gap-2.5"><span class="gold-text">•</span><span><strong class="text-[#F5F0E7]">Poetry:</strong> Up to 5 poems in a single submission.</span></li>
+                <li class="flex gap-2.5"><span class="gold-text">•</span><span><strong class="text-[#F5F0E7]">Fiction &amp; Non-Fiction:</strong> 500 to 4,000 words.</span></li>
+                <li class="flex gap-2.5"><span class="gold-text">•</span><span><strong class="text-[#F5F0E7]">Essays &amp; Criticism:</strong> Thoughtful cultural, book, film, or personal pieces.</span></li>
+                <li class="flex gap-2.5"><span class="gold-text">•</span><span><strong class="text-[#F5F0E7]">Visual Art &amp; Photos:</strong> Original photography, collages, illustrations, or paintings.</span></li>
+                <li class="flex gap-2.5"><span class="gold-text">•</span><span><strong class="text-[#F5F0E7]">Translations:</strong> Please include a brief translator’s note.</span></li>
+              </ul>
+            </div>
+            <div class="glass-panel rounded-2xl p-6 space-y-2 text-xs muted-text">
+              <div class="uppercase tracking-[0.16em] text-[10px] gold-text font-semibold">Simultaneous Submissions</div>
+              <p class="leading-relaxed">Allowed and encouraged. Just let us know if your piece finds another home before we publish it.</p>
+            </div>
+          </div>
+
+          <!-- Submission Form -->
+          <form id="submissionForm" class="lg:col-span-8 glass-panel rounded-3xl p-7 sm:p-10 space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[11px] uppercase tracking-[0.14em] muted-text mb-1.5" for="subAuthor">Author / Artist Name *</label>
+                <input id="subAuthor" required type="text" placeholder="Your name or pen name" class="w-full px-4 py-2.5 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] uppercase tracking-[0.14em] muted-text mb-1.5" for="subEmail">Email *</label>
+                <input id="subEmail" required type="email" placeholder="you@example.com" class="w-full px-4 py-2.5 rounded-xl text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[11px] uppercase tracking-[0.14em] muted-text mb-1.5" for="subTitle">Piece Title *</label>
+                <input id="subTitle" required type="text" placeholder="Title of your work" class="w-full px-4 py-2.5 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] uppercase tracking-[0.14em] muted-text mb-1.5" for="subCategory">Category *</label>
+                <select id="subCategory" required class="w-full px-4 py-2.5 rounded-xl text-sm"></select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-[0.14em] muted-text mb-1.5" for="subBio">Short Contributor Bio</label>
+              <input id="subBio" type="text" placeholder="1–2 sentences about you" class="w-full px-4 py-2.5 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-[0.14em] muted-text mb-1.5" for="subBody">Manuscript / Description *</label>
+              <textarea id="subBody" required rows="7" placeholder="Paste your poem, story, essay, or artwork note here..." class="w-full px-4 py-3 rounded-xl text-sm font-editorial text-base"></textarea>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+              <div>
+                <label class="block text-[11px] uppercase tracking-[0.14em] muted-text mb-1.5" for="subImageUrl">Accompanying Photo URL (Optional)</label>
+                <input id="subImageUrl" type="url" placeholder="https://... (Pinterest / Pexels / direct image link)" class="w-full px-4 py-2.5 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] uppercase tracking-[0.14em] muted-text mb-1.5" for="subImageFile">Or Upload Your Own Photo</label>
+                <input id="subImageFile" type="file" accept="image/*" class="w-full text-xs muted-text py-2 px-3 rounded-xl" />
+              </div>
+            </div>
+            <div id="subImagePreviewWrap" class="hidden">
+              <img id="subImagePreview" src="" alt="Preview" class="h-36 rounded-xl object-cover border border-hairline" />
+            </div>
+            <div class="pt-2 flex items-center justify-between gap-4 flex-wrap">
+              <span class="text-[11px] soft-text">Stored locally in Customize → Inbox (connect Formspree for live emails).</span>
+              <button type="submit" class="px-7 py-3 rounded-full btn-gold text-xs uppercase tracking-[0.18em]">Submit to Editorial Desk</button>
+            </div>
+          </form>
+        </div>
+      </section>
+      <div id="customPagesContainer"></div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-hairline mt-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-14 grid grid-cols-1 md:grid-cols-12 gap-10">
+        <div class="md:col-span-5 space-y-3">
+          <div id="footerBrandTitle" class="font-editorial text-3xl font-semibold">Penelope</div>
+          <div id="footerBrandSub" class="text-[10px] uppercase tracking-[0.3em] gold-text">Voices and Verses</div>
+          <p class="text-xs muted-text leading-relaxed max-w-sm pt-2">
+            An independent literary &amp; cultural magazine designed for unhurried reading, real photography, and complete creative ownership.
+          </p>
+        </div>
+        <div class="md:col-span-4 space-y-2.5 text-xs">
+          <div class="text-[10px] uppercase tracking-[0.22em] gold-text font-semibold mb-3">Pages</div>
+          <button type="button" data-nav="home" class="block muted-text hover:text-[var(--ink)]">Home &amp; Issue Slideshow</button>
+          <button type="button" data-nav="published" class="block muted-text hover:text-[var(--ink)]">Published Curations</button>
+          <button type="button" data-nav="bookclub" class="block muted-text hover:text-[var(--ink)]">Book Club &amp; Community</button>
+          <button type="button" data-nav="about" class="block muted-text hover:text-[var(--ink)]">About &amp; Motive</button>
+          <button type="button" data-nav="volunteers" class="block muted-text hover:text-[var(--ink)]">Volunteer With Us</button>
+          <button type="button" data-nav="submit" class="block muted-text hover:text-[var(--ink)]">Submit Material</button>
+        </div>
+        <div class="md:col-span-3 space-y-2.5 text-xs">
+          <div class="text-[10px] uppercase tracking-[0.22em] gold-text font-semibold mb-3">Owner Controls</div>
+          <button type="button" data-studio-jump="site" class="block muted-text hover:text-[var(--gold)]">Customize Site &amp; Text</button>
+          <button type="button" data-studio-jump="slides" class="block muted-text hover:text-[var(--gold)]">Edit Slideshow Photos</button>
+          <button type="button" data-studio-jump="inbox" class="block muted-text hover:text-[var(--gold)]">Submissions &amp; Volunteers Inbox</button>
+          <button type="button" id="footerDownloadBtn" class="block muted-text hover:text-[var(--gold)]">Download Ready-to-Host HTML</button>
+        </div>
+      </div>
+      <div class="gold-rule-center"></div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] soft-text">
+        <span>© 2026 Penelope: Voices and Verses</span>
+        <span>Free to host on GitHub Pages, Cloudflare Pages, or Netlify Drop</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL 1: ARTICLE READER POPUP -->
+  <div id="readerModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-0 sm:p-6">
+    <div class="relative w-full h-full sm:h-auto sm:max-h-[92vh] sm:max-w-3xl glass-panel sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl" style="background: linear-gradient(180deg, rgba(19,16,24,0.96), rgba(10,9,13,0.98));">
+      <div class="w-full h-1" style="background: rgba(255,255,255,0.06);">
+        <div id="readerProgressBar" class="h-full transition-all duration-100" style="width: 0%; background: linear-gradient(90deg, var(--gold), var(--rose));"></div>
+      </div>
+      <div class="px-5 sm:px-8 h-16 border-b border-hairline flex items-center justify-between gap-3 shrink-0">
+        <span id="readerCategoryBadge" class="text-[10px] uppercase tracking-[0.22em] gold-text font-semibold truncate"></span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="fontSmallerBtn" class="w-8 h-8 rounded-full btn-ghost text-xs font-semibold">A-</button>
+          <button type="button" id="fontLargerBtn" class="w-8 h-8 rounded-full btn-ghost text-xs font-semibold">A+</button>
+          <button type="button" id="readerBookmarkBtn" class="w-8 h-8 rounded-full btn-ghost flex items-center justify-center" title="Save work">
+            <i data-lucide="bookmark" class="w-4 h-4"></i>
+          </button>
+          <button type="button" id="readerShareBtn" class="w-8 h-8 rounded-full btn-ghost flex items-center justify-center" title="Copy citation">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+          </button>
+          <button type="button" id="closeReaderBtn" class="w-8 h-8 rounded-full btn-ghost flex items-center justify-center ml-1" aria-label="Close reader">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+      <div id="readerScrollArea" class="overflow-y-auto px-6 sm:px-12 py-8 sm:py-10 flex-1">
+        <article id="readerContent"></article>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CINEMATIC GALLERY SLIDESHOW POPUP -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-50 modal-backdrop flex flex-col justify-between p-4 sm:p-8">
+    <div class="flex items-center justify-between gap-4">
+      <div class="text-xs uppercase tracking-[0.24em] gold-text font-medium" id="lightboxCounter">01 / 04</div>
+      <button type="button" id="closeLightboxBtn" class="w-10 h-10 rounded-full btn-ghost flex items-center justify-center" aria-label="Close slideshow">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <div class="flex-1 flex items-center justify-center my-4 min-h-0 relative">
+      <button type="button" id="lightboxPrevBtn" class="hidden sm:flex w-12 h-12 rounded-full btn-ghost items-center justify-center mr-4 shrink-0" aria-label="Previous image">
+        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+      </button>
+      <div class="max-w-5xl w-full h-full flex flex-col md:flex-row items-center gap-6 md:gap-10 min-h-0">
+        <div class="w-full md:w-3/5 h-[44vh] md:h-[64vh] rounded-2xl overflow-hidden border border-hairline shadow-2xl bg-black/40">
+          <img id="lightboxImg" src="" alt="" class="w-full h-full object-cover" />
+        </div>
+        <div class="w-full md:w-2/5 space-y-3 text-left">
+          <div id="lightboxTag" class="text-[10px] uppercase tracking-[0.28em] gold-text font-semibold"></div>
+          <h3 id="lightboxTitle" class="font-editorial text-3xl sm:text-4xl font-medium leading-tight"></h3>
+          <p id="lightboxDesc" class="text-sm muted-text leading-relaxed"></p>
+          <div class="flex sm:hidden items-center gap-2 pt-2">
+            <button type="button" id="lightboxPrevMobileBtn" class="px-4 py-2 rounded-full btn-ghost text-xs">Prev</button>
+            <button type="button" id="lightboxNextMobileBtn" class="px-4 py-2 rounded-full btn-ghost text-xs">Next</button>
+          </div>
+        </div>
+      </div>
+      <button type="button" id="lightboxNextBtn" class="hidden sm:flex w-12 h-12 rounded-full btn-ghost items-center justify-center ml-4 shrink-0" aria-label="Next image">
+        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <div id="lightboxThumbs" class="flex items-center justify-center gap-2 overflow-x-auto no-scrollbar py-2"></div>
+  </div>
+
+  <!-- MODAL 3: BOOKMARKS DRAWER -->
+  <div id="bookmarksDrawer" class="hidden fixed inset-0 z-50 modal-backdrop flex justify-end">
+    <div class="w-full max-w-md h-full glass-panel border-l border-hairline flex flex-col" style="background: rgba(14,12,18,0.97);">
+      <div class="px-6 h-16 border-b border-hairline flex items-center justify-between">
+        <div>
+          <h2 class="font-editorial text-2xl font-medium">Reading List</h2>
+          <p class="text-[10px] uppercase tracking-[0.2em] muted-text">Saved pieces in your browser</p>
+        </div>
+        <button type="button" id="closeBookmarksBtn" class="w-8 h-8 rounded-full btn-ghost flex items-center justify-center" aria-label="Close reading list">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="bookmarksList" class="overflow-y-auto p-5 flex-1 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: CUSTOMIZE / STUDIO CMS -->
+  <div id="studioModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-2 sm:p-6">
+    <div class="w-full max-w-4xl max-h-[92vh] glass-panel rounded-3xl flex flex-col overflow-hidden shadow-2xl" style="background: linear-gradient(180deg, rgba(20,17,25,0.98), rgba(11,10,14,0.99));">
+      <div class="px-6 h-16 border-b border-hairline flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="font-editorial text-2xl font-medium">Customize Penelope</h2>
+          <p class="text-[10px] uppercase tracking-[0.2em] gold-text">Full control • Titles, Photos, Slides, Motive &amp; Inbox</p>
+        </div>
+        <button type="button" id="closeStudioBtn" class="w-8 h-8 rounded-full btn-ghost flex items-center justify-center" aria-label="Close customize studio">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="flex gap-5 px-6 border-b border-hairline text-xs uppercase tracking-[0.15em] overflow-x-auto no-scrollbar shrink-0">
+        <button type="button" data-studio-tab="site" class="studio-tab py-3.5 border-b-2 border-[var(--gold)] gold-text whitespace-nowrap">Site &amp; About</button>
+        <button type="button" data-studio-tab="slides" class="studio-tab py-3.5 border-b-2 border-transparent muted-text whitespace-nowrap">Slideshow</button>
+        <button type="button" data-studio-tab="themes" class="studio-tab py-3.5 border-b-2 border-transparent muted-text whitespace-nowrap">Themes &amp; Club</button>
+        <button type="button" data-studio-tab="publish" class="studio-tab py-3.5 border-b-2 border-transparent muted-text whitespace-nowrap">Publish Work</button>
+        <button type="button" data-studio-tab="categories" class="studio-tab py-3.5 border-b-2 border-transparent muted-text whitespace-nowrap">Categories</button>
+        <button type="button" data-studio-tab="sections" class="studio-tab py-3.5 border-b-2 border-transparent muted-text whitespace-nowrap">Sections</button>
+        <button type="button" data-studio-tab="inbox" class="studio-tab py-3.5 border-b-2 border-transparent muted-text whitespace-nowrap">Inbox &amp; Export</button>
+      </div>
+
+      <div class="overflow-y-auto p-6 flex-1 space-y-6">
+        <!-- Tab: Site & About -->
+        <div id="studioTab-site">
+          <form id="siteSettingsForm" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[11px] uppercase tracking-[0.14em] muted-text mb-1.5">Magazine Name</label>
+                <input id="setBrandName" type="text" class="w-full px-4 py-2.5 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] uppercase tracking-[0.14em] muted-text mb-1.5">Subtitle</label>
+                <input id="setBrandSub" type="text" class="w-full px-4 py-2.5 rounded-xl text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-[0.14em] muted-text mb-1.5">Introduction Headline</label>
+              <input id="setIntroHeadline" type="text" class="w-full px-4 py-2.5 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-[0.14em] muted-text mb-1.5">Introduction Paragraph</label>
+              <textarea id="setIntroBody" rows="3" class="w-full px-4 py-2.5 rounded-xl text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-[0.14em] muted-text mb-1.5">Our Motive (blank line separates paragraphs)</label>
+              <textarea id="setMotive" rows="4" class="w-full px-4 py-2.5 rounded-xl text-sm"></textarea>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[11px] uppercase tracking-[0.14em] muted-text mb-1.5">About Page Photo URL</label>
+                <input id="setAboutImg" type="url" placeholder="https://..." class="w-full px-4 py-2.5 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] uppercase tracking-[0.14em] muted-text mb-1.5">Or Upload Photo</label>
+                <input id="setAboutImgFile" type="file" accept="image/*" class="w-full text-xs muted-text py-2 px-3 rounded-xl" />
+              </div>
+            </div>
+            <button type="submit" class="px-6 py-2.5 rounded-full btn-gold text-xs uppercase tracking-[0.16em]">Save Site Identity</button>
+          </form>
+        </div>
+
+        <!-- Tab: Slideshow -->
+        <div id="studioTab-slides" class="hidden space-y-6">
+          <form id="addSlideForm" class="glass-panel rounded-2xl p-5 space-y-4">
+            <h3 class="font-editorial text-2xl font-medium">Add New Slide</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="slideTagInput" type="text" placeholder="Label (e.g., Issue I • Visual Essay)" class="px-4 py-2.5 rounded-xl text-sm" />
+              <input id="slideTitleInput" required type="text" placeholder="Slide Headline *" class="px-4 py-2.5 rounded-xl text-sm" />
+            </div>
+            <textarea id="slideDescInput" required rows="2" placeholder="Slide description *" class="w-full px-4 py-2.5 rounded-xl text-sm"></textarea>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="slideImgUrlInput" type="url" placeholder="Paste photo URL (Pinterest / Pexels / web)" class="px-4 py-2.5 rounded-xl text-sm" />
+              <input id="slideImgFileInput" type="file" accept="image/*" class="text-xs muted-text py-2 px-3 rounded-xl" />
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-full btn-gold text-xs uppercase tracking-[0.16em]">Add Slide</button>
+          </form>
+          <div>
+            <div class="text-[10px] uppercase tracking-[0.2em] gold-text font-semibold mb-3">Active Slides</div>
+            <div id="manageSlidesList" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- Tab: Themes & Book Club -->
+        <div id="studioTab-themes" class="hidden space-y-6">
+          <form id="monthlyThemeForm" class="glass-panel rounded-2xl p-5 space-y-4">
+            <h3 class="font-editorial text-2xl font-medium">Add Monthly Theme</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="mtMonthInput" required type="text" placeholder="Month (e.g., February 2027)" class="px-4 py-2.5 rounded-xl text-sm" />
+              <input id="mtTitleInput" required type="text" placeholder="Theme Title (e.g., Echoes & Exile)" class="px-4 py-2.5 rounded-xl text-sm" />
+            </div>
+            <textarea id="mtDescInput" required rows="2" placeholder="Short theme description &amp; prompt for writers..." class="w-full px-4 py-2.5 rounded-xl text-sm"></textarea>
+            <button type="submit" class="px-5 py-2.5 rounded-full btn-gold text-xs uppercase tracking-[0.16em]">Publish &amp; Set Active Theme</button>
+          </form>
+
+          <form id="bookClubEditForm" class="glass-panel rounded-2xl p-5 space-y-4">
+            <h3 class="font-editorial text-2xl font-medium">Update Book of the Month</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="bceTitle" required type="text" placeholder="Book Title" class="px-4 py-2.5 rounded-xl text-sm" />
+              <input id="bceAuthor" required type="text" placeholder="Author" class="px-4 py-2.5 rounded-xl text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="bceMeeting" type="text" placeholder="Meeting date (e.g., Last Sunday, 7 PM)" class="px-4 py-2.5 rounded-xl text-sm" />
+              <input id="bceImgUrl" type="url" placeholder="Cover Photo URL (optional)" class="px-4 py-2.5 rounded-xl text-sm" />
+            </div>
+            <textarea id="bceDesc" rows="2" placeholder="Why we are reading this book..." class="w-full px-4 py-2.5 rounded-xl text-sm"></textarea>
+            <button type="submit" class="px-5 py-2.5 rounded-full btn-gold text-xs uppercase tracking-[0.16em]">Save Book Pick</button>
+          </form>
+
+          <div class="space-y-2.5">
+            <div class="text-[10px] uppercase tracking-[0.2em] gold-text font-semibold">Book Club Signups</div>
+            <div id="inboxBookClubList" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Tab: Publish Work -->
+        <div id="studioTab-publish" class="hidden">
+          <form id="publishForm" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <input id="pubTitle" required type="text" placeholder="Title *" class="px-4 py-2.5 rounded-xl text-sm" />
+              <input id="pubAuthor" required type="text" placeholder="Author / Artist *" class="px-4 py-2.5 rounded-xl text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <select id="pubCategory" required class="px-4 py-2.5 rounded-xl text-sm"></select>
+              <input id="pubReadTime" type="number" min="1" max="120" value="5" placeholder="Min read" class="px-4 py-2.5 rounded-xl text-sm" />
+              <input id="pubTag" type="text" placeholder="Badge (e.g., Featured)" class="px-4 py-2.5 rounded-xl text-sm" />
+            </div>
+            <textarea id="pubExcerpt" required rows="2" placeholder="Short description for card preview *" class="w-full px-4 py-2.5 rounded-xl text-sm"></textarea>
+            <textarea id="pubBody" required rows="6" placeholder="Full poem, essay, or story (blank line = new paragraph) *" class="w-full px-4 py-2.5 rounded-xl text-sm font-editorial text-base"></textarea>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <input id="pubImgUrl" type="url" placeholder="Photo URL (Pinterest / Pexels / direct link)" class="px-4 py-2.5 rounded-xl text-sm" />
+              <input id="pubImgFile" type="file" accept="image/*" class="text-xs muted-text py-2 px-3 rounded-xl" />
+            </div>
+            <button type="submit" class="px-6 py-2.5 rounded-full btn-gold text-xs uppercase tracking-[0.16em]">Publish Work</button>
+          </form>
+        </div>
+
+        <!-- Tab: Custom Sections Builder -->
+        <div id="studioTab-sections" class="hidden space-y-6">
+          <form id="addSectionForm" class="glass-panel rounded-2xl p-5 space-y-4">
+            <div>
+              <h3 class="font-editorial text-2xl font-medium">Create a New Website Section / Page</h3>
+              <p class="text-xs muted-text mt-1">Need a new tab tomorrow (e.g., Film Notes, Podcasts, Open Letters, Events)? Add it here and it instantly appears in the top menu with its own dedicated page.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="secNavInput" required type="text" placeholder="Menu Label (e.g., Film Notes) *" class="px-4 py-2.5 rounded-xl text-sm" />
+              <input id="secEyebrowInput" type="text" placeholder="Small Label (e.g., Cinema Column)" class="px-4 py-2.5 rounded-xl text-sm" />
+            </div>
+            <input id="secTitleInput" required type="text" placeholder="Page Headline *" class="w-full px-4 py-2.5 rounded-xl text-sm" />
+            <textarea id="secBodyInput" required rows="4" placeholder="Write the intro or content for this section (blank line = new paragraph) *" class="w-full px-4 py-2.5 rounded-xl text-sm"></textarea>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="secImgUrlInput" type="url" placeholder="Cover Photo URL (optional)" class="px-4 py-2.5 rounded-xl text-sm" />
+              <input id="secImgFileInput" type="file" accept="image/*" class="text-xs muted-text py-2 px-3 rounded-xl" />
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-full btn-gold text-xs uppercase tracking-[0.16em]">+ Add Section to Website</button>
+          </form>
+
+          <div class="space-y-2.5">
+            <div class="text-[10px] uppercase tracking-[0.2em] gold-text font-semibold">Your Custom Sections</div>
+            <div id="manageCustomSectionsList" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Tab: Categories -->
+        <div id="studioTab-categories" class="hidden space-y-6">
+          <form id="addCategoryForm" class="glass-panel rounded-2xl p-5 flex flex-col sm:flex-row gap-3">
+            <input id="newCatName" required type="text" placeholder="New category name (e.g., Folklore)" class="flex-1 px-4 py-2.5 rounded-xl text-sm" />
+            <input id="newCatDesc" type="text" placeholder="Short description" class="flex-1 px-4 py-2.5 rounded-xl text-sm" />
+            <button type="submit" class="px-5 py-2.5 rounded-full btn-gold text-xs uppercase tracking-[0.16em] whitespace-nowrap">Add Category</button>
+          </form>
+          <div id="manageCategoriesList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- Tab: Inbox & Export -->
+        <div id="studioTab-inbox" class="hidden space-y-6">
+          <div class="glass-panel rounded-2xl p-5 space-y-3">
+            <h3 class="font-editorial text-2xl font-medium">Download &amp; Free Hosting</h3>
+            <p class="text-xs muted-text leading-relaxed">
+              Save your customized Penelope website (with all your text, uploaded photos, slides, and published works baked in) as a single <code>index.html</code> file. Drag it onto Netlify Drop, Cloudflare Pages, or GitHub Pages to host free forever.
+            </p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" id="studioDownloadHtmlBtn" class="px-5 py-2.5 rounded-full btn-gold text-xs uppercase tracking-[0.16em] inline-flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Download index.html</span>
+              </button>
+              <button type="button" id="studioExportJsonBtn" class="px-4 py-2.5 rounded-full btn-ghost text-xs inline-flex items-center gap-1.5">
+                <i data-lucide="file-json" class="w-3.5 h-3.5"></i>
+                <span>Export JSON Backup</span>
+              </button>
+              <label class="px-4 py-2.5 rounded-full btn-ghost text-xs inline-flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>Import JSON</span>
+                <input id="studioImportJsonInput" type="file" accept="application/json" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="text-[10px] uppercase tracking-[0.2em] gold-text font-semibold">Received Submissions</div>
+            <div id="inboxSubmissionsList" class="space-y-2.5"></div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="text-[10px] uppercase tracking-[0.2em] gold-text font-semibold">Volunteer Applications</div>
+            <div id="inboxVolunteersList" class="space-y-2.5"></div>
+          </div>
+
+          <div class="pt-4 border-t border-hairline flex items-center justify-between">
+            <span class="text-xs soft-text">Reset everything back to default Issue I template.</span>
+            <button type="button" id="resetDefaultsBtn" class="px-4 py-1.5 rounded-full btn-ghost text-xs hover:text-[var(--rose)]">Reset Defaults</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast px-5 py-2.5 rounded-full text-xs font-medium shadow-2xl border border-hairline" style="background: rgba(24,20,30,0.96); color: var(--gold);"></div>
+
+  <script>
+    // Verified real Pexels photographs (no AI-generated images)
+    const PHOTOS = {
+      library: "https://images.pexels.com/photos/32290329/pexels-photo-32290329.jpeg?cs=srgb&dl=pexels-valentin_21-808934417-32290329.jpg&fm=jpg",
+      openBook: "https://images.pexels.com/photos/1846422/pexels-photo-1846422.jpeg?auto=compress&w=1260&h=750&dpr=1",
+      letter: "https://images.pexels.com/photos/10834122/pexels-photo-10834122.jpeg?auto=compress&w=1260&h=750&dpr=1",
+      typewriter: "https://images.pexels.com/photos/40317143/pexels-photo-40317143/free-photo-of-vintage-typewriter-and-coffee-on-a-wooden-desk.jpeg",
+      candle: "https://images.pexels.com/photos/9586205/pexels-photo-9586205.jpeg",
+      rainWindow: "https://images.pexels.com/photos/12481521/pexels-photo-12481521.jpeg",
+      gallery: "https://images.pexels.com/photos/17815854/pexels-photo-17815854/free-photo-of-a-woman-standing-in-an-art-gallery-and-looking-at-a-painting.jpeg?auto=compress&w=1260&h=750&dpr=1",
+      nightStreet: "https://images.pexels.com/photos/19992212/pexels-photo-19992212/free-photo-of-fog-over-empty-street-at-night.jpeg"
+    };
+
+    const DEFAULT_SITE = {
+      brandName: "Penelope",
+      brandSub: "Voices and Verses",
+      introHeadline: "Where slow literature, living voices, and quiet beauty meet after dark.",
+      introBody: "Penelope: Voices and Verses is an independent literary and cultural magazine dedicated to poetry, prose, criticism, translations, and visual storytelling. Built outside algorithms, we preserve a calm, gallery-like home for writers and artists to be read properly.",
+      motive: "We started Penelope because good writing deserves better than a fleeting scroll. Most digital platforms flatten essays, poems, and photographs into identical feeds chasing urgency.\n\nOur motive is simple: create a lasting, beautifully crafted home where diverse categories sit side by side like shelves in a dimly lit library—open to first-time voices, seasoned poets, visual artists, and curious volunteers everywhere.",
+      aboutImage: PHOTOS.library
+    };
+
+    const DEFAULT_SLIDES = [
+      {
+        id: "slide-1",
+        tag: "Issue I • Nocturne & Thread",
+        title: "Penelope: Voices and Verses",
+        desc: "An independent sanctuary for poetry, fiction, essays, translations, and visual stories—curated slowly and crafted to stay.",
+        image: PHOTOS.openBook,
+        targetArticleId: "w-1"
+      },
+      {
+        id: "slide-2",
+        tag: "Featured Archive • Epistolary",
+        title: "Letters Sealed Against the Noise",
+        desc: "Intimate correspondence, diary fragments, and essays on memory gathered from writers across cities and languages.",
+        image: PHOTOS.letter,
+        targetArticleId: "w-2"
+      },
+      {
+        id: "slide-3",
+        tag: "Visual Folio • After Midnight",
+        title: "On Rain, Glass & Unfinished Chapters",
+        desc: "Real film photography paired with late-night prose—exploring stillness, solitude, and the architecture of reading.",
+        image: PHOTOS.rainWindow,
+        targetArticleId: "w-3"
+      },
+      {
+        id: "slide-4",
+        tag: "Curated Criticism • Art & Culture",
+        title: "Rooms Built for Paying Attention",
+        desc: "Close readings of cinema, galleries, small presses, and the quiet rituals that keep creative work alive.",
+        image: PHOTOS.gallery,
+        targetArticleId: "w-4"
+      }
+    ];
+
+    const DEFAULT_CATEGORIES = [
+      { id: "fiction", name: "Fiction", desc: "Short stories, flash fiction, and scenes." },
+      { id: "non-fiction", name: "Non-Fiction", desc: "Memoirs, reporting, and lived histories." },
+      { id: "poetry", name: "Poetry", desc: "Lyric verse, free verse, and sequences." },
+      { id: "essays-research", name: "Essays & Research", desc: "Personal essays, literary research, and longform inquiry." },
+      { id: "book-reviews", name: "Book Reviews", desc: "Honest reviews, star ratings, and shelf recommendations." },
+      { id: "photography-art", name: "Photography & Art", desc: "Real photography, visual essays, collages, and fine art." },
+      { id: "criticism", name: "Criticism", desc: "Book, film, and art reviews." },
+      { id: "interviews", name: "Interviews", desc: "Conversations with creators and editors." },
+      { id: "translations", name: "Translations", desc: "Global literature brought into English." },
+      { id: "travelogues", name: "Travelogues", desc: "Postcards and field notes from afar." },
+      { id: "letters", name: "Letters & Diaries", desc: "Epistolary prose and notebooks." },
+      { id: "culture", name: "Culture", desc: "Music, design, architecture, and ritual." },
+      { id: "spoken-word", name: "Spoken Word", desc: "Monologues and performance pieces." }
+    ];
+
+    const DEFAULT_WORKS = [
+      {
+        id: "w-1",
+        title: "The Patience of the Loom: Why Slow Writing Still Matters",
+        author: "Editorial Board",
+        category: "Essays & Research",
+        date: "2026-12-19",
+        readTime: 7,
+        featured: true,
+        tag: "Manifesto",
+        image: PHOTOS.openBook,
+        excerpt: "Why an independent literary magazine named after Penelope refuses to hurry sentences, authors, or the people who read them.",
+        body: [
+          "Every evening, the internet asks you to move faster—to skim the headline, skip the quiet paragraph, and form a verdict before a thought has finished breathing. Penelope: Voices and Verses was built as a deliberate counterweight to that rush.",
+          "In the classic myth, Penelope weaves by day and gently unthreads her tapestry at night. To us, that image represents devotion to craft: editing until a sentence rings true, giving an unhurried poem room to echo, and placing visual art alongside literature so both deepen each other.",
+          "Because every photograph, category, title, and essay here can be shaped directly by the people running the magazine, Penelope grows organically—like a personal library assembled over years of loving discovery."
+        ]
+      },
+      {
+        id: "w-2",
+        title: "Wax Seals & Unmailed Postcards",
+        author: "Aarav Mehta",
+        category: "Letters & Diaries",
+        date: "2026-12-17",
+        readTime: 5,
+        featured: true,
+        tag: "Archive",
+        image: PHOTOS.letter,
+        excerpt: "Reflections on the tenderness of handwriting, antique paper, and the honest sentences we only write when nobody is waiting for a reply.",
+        body: [
+          "There is a strange bravery that arrives the moment you switch from a glowing keyboard to ink. You cannot backspace a hesitation; you can only let it sit there on the cream page as proof that you were thinking.",
+          "Unmailed letters are a quiet genre all their own—half confession, half poem, always addressed to a version of someone we hoped would understand."
+        ]
+      },
+      {
+        id: "w-3",
+        title: "Two Hours Before Dawn, Behind Wet Glass",
+        author: "Nadia Okafor",
+        category: "Poetry",
+        date: "2026-12-15",
+        readTime: 4,
+        featured: true,
+        tag: "Verse",
+        image: PHOTOS.rainWindow,
+        excerpt: "A short sequence of poems about sodium streetlights, rain-streaked glass, and the gentle hum of awake cities.",
+        body: [
+          "I. Streetlight — The rain borrows every color the avenue forgot to turn off, braiding amber and cobalt down the wooden frame.",
+          "II. Insomnia — Somewhere three blocks east, a kettle whistles its small rebellion against the midnight quiet.",
+          "III. First Bus — When morning finally clears its throat, even the shadows look relieved to move again."
+        ]
+      },
+      {
+        id: "w-4",
+        title: "Standing Inside a Silent Frame",
+        author: "Claire Beaumont",
+        category: "Criticism",
+        date: "2026-12-12",
+        readTime: 6,
+        featured: false,
+        tag: "Art Note",
+        image: PHOTOS.gallery,
+        excerpt: "How dark gallery walls and a single beam of light alter the way we hear the story inside an old oil painting.",
+        body: [
+          "Good curation is an act of framing silence. When a dark wall surrounds a single golden canvas, the room drops away and the viewer begins noticing brushmarks that would vanish in bright daylight.",
+          "Editorial design works the same way: generous dark margins honor the work placed inside them."
+        ]
+      },
+      {
+        id: "w-5",
+        title: "Clatter of Keys & Cooling Espresso",
+        author: "Rohan Iyer",
+        category: "Non-Fiction",
+        date: "2026-12-10",
+        readTime: 6,
+        featured: false,
+        tag: "Profile",
+        image: PHOTOS.typewriter,
+        excerpt: "A portrait of a neighborhood typewriter mechanic who still repairs ribbons and springs for stubborn poets and playwrights.",
+        body: [
+          "On the corner table beside a saucer of black coffee, a 1968 portable machine waits for its spacebar to return smoothly. \"People don’t buy these for speed,\" the mechanic laughs. \"They buy them to hear a sentence land.\""
+        ]
+      },
+      {
+        id: "w-6",
+        title: "Red Lights in Winter Fog",
+        author: "Kabir Sen",
+        category: "Fiction",
+        date: "2026-12-08",
+        readTime: 8,
+        featured: false,
+        tag: "Short Story",
+        image: PHOTOS.nightStreet,
+        excerpt: "At an empty crossing wrapped in crimson mist, a returning musician hears his own old song drifting from an upstairs window.",
+        body: [
+          "The signal turned red for nobody. Mist curled low around the curbs, turning distant lamps into soft lanterns suspended over black asphalt.",
+          "He stood still with his collar raised, listening to four familiar piano chords spill faintly from the second floor—slow, slightly off-tempo, impossibly alive."
+        ]
+      },
+      {
+        id: "w-7",
+        title: "Candlelight, Iron Keys & Borrowed Margins",
+        author: "Meera Rao",
+        category: "Culture",
+        date: "2026-12-05",
+        readTime: 5,
+        featured: false,
+        tag: "Reading Life",
+        image: PHOTOS.candle,
+        excerpt: "Why secondhand books carry the secret warmth of every reader who folded a corner before us.",
+        body: [
+          "Candlelight turns ordinary paper into parchment. When you read a dog-eared chapter beside a warm cup of tea, you become part of a silent conversation stretching across decades of underlined passages."
+        ]
+      },
+      {
+        id: "w-9",
+        title: "Review: The God of Small Things — Still Wrecking Hearts After Decades",
+        author: "Editorial Board",
+        category: "Book Reviews",
+        date: "2026-12-20",
+        readTime: 5,
+        featured: true,
+        rating: 5,
+        tag: "5/5 Review",
+        image: PHOTOS.candle,
+        excerpt: "Arundhati Roy’s language moves like monsoon rain through glass—playful, devastating, and impossible to put down.",
+        body: [
+          "Few debut novels dare to invent their own grammar of grief. Arundhati Roy breaks sentences into children’s songs, turns small silences into thunder, and builds Ayemenem so vividly you can practically smell the wet red earth.",
+          "Verdict: 5/5 — Essential reading for anyone who loves lyrical fiction, sharp social observation, and sentences worth copying into a notebook."
+        ]
+      },
+      {
+        id: "w-8",
+        title: "Inside the Tall Wood Stacks",
+        author: "Haruto Sato",
+        category: "Travelogues",
+        date: "2026-12-02",
+        readTime: 6,
+        featured: false,
+        tag: "Field Notes",
+        image: PHOTOS.library,
+        excerpt: "Climbing three creaking galleries inside a historic archive where the scent of cedar and linen outlives every century.",
+        body: [
+          "Every library keeps its own weather. Below the painted portraits and dark timber railings, silence feels thick and hospitable—an invitation to lose track of the afternoon completely."
+        ]
+      }
+    ];
+
+    const VOLUNTEER_ROLES = [
+      { title: "Associate Poetry Editor", type: "Editorial", desc: "Read open poetry submissions, share thoughtful notes, and help curate each issue’s verse section." },
+      { title: "Fiction & Essay Reader", type: "Editorial", desc: "Champion fresh short stories, personal essays, and literary criticism from emerging voices." },
+      { title: "Visual Curator & Designer", type: "Art", desc: "Pair real photography, Pinterest-inspired boards, and clean typography with published pieces." },
+      { title: "Translations Coordinator", type: "Global", desc: "Source bilingual works, liaise with translators, and spotlight regional literature." },
+      { title: "Proofreader & Copy Editor", type: "Craft", desc: "Protect rhythm, punctuation, and consistency before every dispatch goes live." },
+      { title: "Community & Outreach Lead", type: "Growth", desc: "Run Instagram features, call for submissions, and connect with campus literary circles." }
+    ];
+
+    const DEFAULT_MONTHLY_THEMES = [
+      {
+        id: "mt-dec",
+        month: "December 2026",
+        title: "Winter Solitude & Unmailed Letters",
+        desc: "Pieces written in quiet rooms—about distance, warmth, correspondence we kept in drawers, and the sentences winter asks us to finish."
+      },
+      {
+        id: "mt-nov",
+        month: "November 2026",
+        title: "Nocturnes & Secondhand Margins",
+        desc: "Late-night thoughts, borrowed paperbacks, streetlights in fog, and the music of cities after eleven."
+      },
+      {
+        id: "mt-jan",
+        month: "January 2027",
+        title: "Beginnings & Untranslated Words",
+        desc: "Upcoming open call: stories of first departures, home languages, and words that refuse neat translation."
+      }
+    ];
+
+    const DEFAULT_BOOK_CLUB = {
+      month: "December 2026 Pick",
+      title: "The Shadow of the Wind",
+      author: "Carlos Ruiz Zafón",
+      meeting: "Sun, Dec 27 • 7:00 PM IST",
+      cover: PHOTOS.library,
+      desc: "Set in post-war Barcelona, a boy is led to the Cemetery of Forgotten Books and chooses a single forgotten novel—unraveling a mystery of memory, obsession, and the afterlife of literature.",
+      schedule: [
+        { week: "Week 1", text: "Pages 1–120 • The Cemetery of Forgotten Books" },
+        { week: "Week 2", text: "Pages 121–260 • Letters & Lost Authors" },
+        { week: "Week 3", text: "Pages 261–390 • Barcelona After Dark" },
+        { week: "Week 4", text: "Finale & Live Circle Discussion" }
+      ],
+      poll: [
+        { id: "p-1", title: "Invisible Cities — Italo Calvino", votes: 14 },
+        { id: "p-2", title: "The God of Small Things — Arundhati Roy", votes: 19 },
+        { id: "p-3", title: "Norwegian Wood — Haruki Murakami", votes: 11 }
+      ],
+      comments: [
+        { id: "c-1", name: "Shreya", tag: "Opening Chapter", text: "That first line about every book having a soul—someone who wrote it and someone who has read it—completely hooked me.", date: "2026-12-18" },
+        { id: "c-2", name: "Gauri", tag: "Mood & Atmosphere", text: "Feels like walking through a dimly lit archive during monsoon. Perfect winter pick.", date: "2026-12-19" }
+      ]
+    };
+
+    const DEFAULT_CUSTOM_SECTIONS = [];
+    const STORAGE_KEY = "penelope_voices_verses_v4";
+
+    let state = {
+      site: {},
+      slides: [],
+      categories: [],
+      works: [],
+      bookmarks: [],
+      submissions: [],
+      volunteers: [],
+      monthlyThemes: [],
+      activeThemeId: "mt-dec",
+      bookClub: null,
+      bookClubMembers: [],
+      votedPollId: null,
+      customSections: [],
+      currentPage: "home",
+      activeCategory: "All",
+      searchQuery: "",
+      sortBy: "featured",
+      layoutMode: "grid",
+      heroIndex: 0,
+      heroAutoplay: true,
+      lightboxIndex: 0,
+      readerFontSize: 20,
+      activeWorkId: null,
+      subUploadDataUrl: ""
+    };
+
+    let heroTimer = null;
+
+    function loadState() {
+      let saved = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) saved = JSON.parse(raw);
+      } catch (e) { /* storage disabled */ }
+
+      state.site = saved?.site ? { ...DEFAULT_SITE, ...saved.site } : { ...DEFAULT_SITE };
+      state.slides = Array.isArray(saved?.slides) && saved.slides.length ? saved.slides : JSON.parse(JSON.stringify(DEFAULT_SLIDES));
+      state.categories = Array.isArray(saved?.categories) && saved.categories.length ? saved.categories : JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+      state.works = Array.isArray(saved?.works) && saved.works.length ? saved.works : JSON.parse(JSON.stringify(DEFAULT_WORKS));
+      state.bookmarks = Array.isArray(saved?.bookmarks) ? saved.bookmarks : [];
+      state.submissions = Array.isArray(saved?.submissions) ? saved.submissions : [];
+      state.volunteers = Array.isArray(saved?.volunteers) ? saved.volunteers : [];
+      state.monthlyThemes = Array.isArray(saved?.monthlyThemes) && saved.monthlyThemes.length ? saved.monthlyThemes : JSON.parse(JSON.stringify(DEFAULT_MONTHLY_THEMES));
+      state.activeThemeId = saved?.activeThemeId || state.monthlyThemes[0].id;
+      state.bookClub = saved?.bookClub ? { ...DEFAULT_BOOK_CLUB, ...saved.bookClub } : JSON.parse(JSON.stringify(DEFAULT_BOOK_CLUB));
+      state.bookClubMembers = Array.isArray(saved?.bookClubMembers) ? saved.bookClubMembers : [];
+      state.votedPollId = saved?.votedPollId || null;
+      state.customSections = Array.isArray(saved?.customSections) ? saved.customSections : JSON.parse(JSON.stringify(DEFAULT_CUSTOM_SECTIONS));
+      state.readerFontSize = typeof saved?.readerFontSize === "number" ? saved.readerFontSize : 20;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          site: state.site,
+          slides: state.slides,
+          categories: state.categories,
+          works: state.works,
+          bookmarks: state.bookmarks,
+          submissions: state.submissions,
+          volunteers: state.volunteers,
+          monthlyThemes: state.monthlyThemes,
+          activeThemeId: state.activeThemeId,
+          bookClub: state.bookClub,
+          bookClubMembers: state.bookClubMembers,
+          votedPollId: state.votedPollId,
+          customSections: state.customSections,
+          readerFontSize: state.readerFontSize
+        }));
+      } catch (e) { /* quota or storage disabled */ }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatDate(iso) {
+      const d = new Date(iso + "T00:00:00");
+      return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2700);
+    }
+
+    function readImageFile(fileInput) {
+      return new Promise((resolve) => {
+        const file = fileInput?.files?.[0];
+        if (!file) return resolve("");
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => resolve("");
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function navigate(pageName) {
+      state.currentPage = pageName;
+      const builtIn = ["home", "published", "bookclub", "about", "volunteers", "submit"];
+      builtIn.forEach(p => {
+        document.getElementById(`page-${p}`).classList.toggle("hidden", p !== pageName);
+      });
+      state.customSections.forEach(sec => {
+        const el = document.getElementById(`page-${sec.id}`);
+        if (el) el.classList.toggle("hidden", sec.id !== pageName);
+      });
+      document.querySelectorAll("[data-nav]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.nav === pageName);
+      });
+      document.getElementById("mobileNavPanel").classList.add("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      lucide.createIcons();
+    }
+
+    function renderSiteIdentity() {
+      document.getElementById("brandNameHeader").textContent = state.site.brandName;
+      document.getElementById("brandSubHeader").textContent = state.site.brandSub;
+      document.getElementById("footerBrandTitle").textContent = state.site.brandName;
+      document.getElementById("footerBrandSub").textContent = state.site.brandSub;
+      document.getElementById("homeIntroTitle").textContent = state.site.introHeadline;
+      document.getElementById("homeIntroBody").textContent = state.site.introBody;
+      document.getElementById("aboutHeadline").textContent = state.site.introHeadline;
+      document.getElementById("aboutIntroText").textContent = state.site.introBody;
+      document.getElementById("aboutHeroPhoto").src = state.site.aboutImage || PHOTOS.library;
+
+      const motiveParas = String(state.site.motive || "").split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+      document.getElementById("aboutMotiveContainer").innerHTML = motiveParas
+        .map(p => `<p>${escapeHtml(p)}</p>`).join("");
+
+      document.getElementById("setBrandName").value = state.site.brandName;
+      document.getElementById("setBrandSub").value = state.site.brandSub;
+      document.getElementById("setIntroHeadline").value = state.site.introHeadline;
+      document.getElementById("setIntroBody").value = state.site.introBody;
+      document.getElementById("setMotive").value = state.site.motive;
+      document.getElementById("setAboutImg").value = state.site.aboutImage.startsWith("http") ? state.site.aboutImage : "";
+    }
+
+    function renderHeroSlideshow() {
+      const container = document.getElementById("heroSlidesContainer");
+      const dots = document.getElementById("heroDots");
+      if (!state.slides.length) return;
+      if (state.heroIndex >= state.slides.length) state.heroIndex = 0;
+
+      const slideGradients = [
+        "radial-gradient(circle at 74% 38%, rgba(168, 92, 74, 0.42), transparent 52%), radial-gradient(circle at 22% 72%, rgba(212, 175, 122, 0.2), transparent 48%), linear-gradient(135deg, #1A0F14 0%, #0D0B12 50%, #1C1612 100%)",
+        "radial-gradient(circle at 70% 42%, rgba(186, 134, 86, 0.36), transparent 50%), radial-gradient(circle at 30% 25%, rgba(92, 46, 56, 0.38), transparent 55%), linear-gradient(135deg, #141016 0%, #1F1512 52%, #0B0A0F 100%)",
+        "radial-gradient(circle at 76% 35%, rgba(62, 102, 136, 0.38), transparent 52%), radial-gradient(circle at 35% 75%, rgba(212, 175, 122, 0.16), transparent 48%), linear-gradient(135deg, #090E16 0%, #11131D 52%, #070609 100%)",
+        "radial-gradient(circle at 68% 40%, rgba(132, 98, 62, 0.34), transparent 52%), radial-gradient(circle at 25% 30%, rgba(44, 72, 68, 0.32), transparent 52%), linear-gradient(135deg, #0D1211 0%, #151218 52%, #08070B 100%)"
+      ];
+      container.innerHTML = state.slides.map((s, i) => `
+        <div class="hero-slide ${i === state.heroIndex ? "active" : ""}" style="background: ${slideGradients[i % slideGradients.length]};">
+          <img src="${escapeHtml(s.image)}" alt="" onerror="this.style.display='none'" class="w-full h-full object-cover" />
+        </div>
+      `).join("");
+
+      const active = state.slides[state.heroIndex];
+      document.getElementById("heroSlideTag").textContent = active.tag || "Featured";
+      document.getElementById("heroSlideIndex").textContent = `${String(state.heroIndex + 1).padStart(2, "0")} / ${String(state.slides.length).padStart(2, "0")}`;
+      document.getElementById("heroSlideTitle").textContent = active.title;
+      document.getElementById("heroSlideDesc").textContent = active.desc;
+
+      dots.innerHTML = state.slides.map((_, i) => `
+        <button type="button" data-slide-dot="${i}" class="h-1 rounded-full transition-all duration-300 ${i === state.heroIndex ? "w-10" : "w-3 opacity-45"}" style="background: ${i === state.heroIndex ? "var(--gold)" : "#F5F0E7"};" aria-label="Slide ${i + 1}"></button>
+      `).join("");
+
+      dots.querySelectorAll("[data-slide-dot]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.heroIndex = Number(btn.dataset.slideDot);
+          renderHeroSlideshow();
+          restartHeroTimer();
+        });
+      });
+
+      const autoBtn = document.getElementById("heroAutoplayBtn");
+      autoBtn.innerHTML = `<i data-lucide="${state.heroAutoplay ? "pause" : "play"}" class="w-3.5 h-3.5"></i>`;
+      lucide.createIcons();
+    }
+
+    function nextSlide(dir = 1) {
+      if (!state.slides.length) return;
+      state.heroIndex = (state.heroIndex + dir + state.slides.length) % state.slides.length;
+      renderHeroSlideshow();
+    }
+
+    function restartHeroTimer() {
+      clearInterval(heroTimer);
+      if (state.heroAutoplay) {
+        heroTimer = setInterval(() => nextSlide(1), 6500);
+      }
+    }
+
+    function renderHomeGallery() {
+      const strip = document.getElementById("homeGalleryStrip");
+      strip.innerHTML = state.slides.map((s, i) => `
+        <button type="button" data-open-lightbox="${i}" class="group relative aspect-[4/5] rounded-2xl overflow-hidden border border-hairline text-left focus:outline-none" style="background: radial-gradient(circle at 50% 30%, rgba(180,106,99,0.28), rgba(14,12,18,0.95));">
+          <img src="${escapeHtml(s.image)}" alt="" onerror="this.style.display='none'" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+          <div class="absolute inset-0 flex flex-col justify-end p-4" style="background: linear-gradient(180deg, transparent 40%, rgba(7,6,9,0.88) 100%);">
+            <span class="text-[9px] uppercase tracking-[0.22em] gold-text">${escapeHtml(s.tag || "Folio")}</span>
+            <span class="font-editorial text-lg leading-tight mt-0.5 line-clamp-2">${escapeHtml(s.title)}</span>
+          </div>
+        </button>
+      `).join("");
+
+      strip.querySelectorAll("[data-open-lightbox]").forEach(btn => {
+        btn.addEventListener("click", () => openLightbox(Number(btn.dataset.openLightbox)));
+      });
+    }
+
+    function openLightbox(idx = 0) {
+      if (!state.slides.length) return;
+      state.lightboxIndex = (idx + state.slides.length) % state.slides.length;
+      renderLightbox();
+      openModal("lightboxModal");
+    }
+
+    function renderLightbox() {
+      const s = state.slides[state.lightboxIndex];
+      document.getElementById("lightboxCounter").textContent = `${String(state.lightboxIndex + 1).padStart(2, "0")} / ${String(state.slides.length).padStart(2, "0")}`;
+      document.getElementById("lightboxImg").src = s.image;
+      document.getElementById("lightboxImg").alt = s.title;
+      document.getElementById("lightboxTag").textContent = s.tag || "Visual Folio";
+      document.getElementById("lightboxTitle").textContent = s.title;
+      document.getElementById("lightboxDesc").textContent = s.desc;
+
+      const thumbs = document.getElementById("lightboxThumbs");
+      thumbs.innerHTML = state.slides.map((sl, i) => `
+        <button type="button" data-lb-thumb="${i}" class="w-16 h-12 rounded-lg overflow-hidden border transition-all shrink-0 ${i === state.lightboxIndex ? "border-[var(--gold)] opacity-100 scale-105" : "border-transparent opacity-45 hover:opacity-80"}">
+          <img src="${escapeHtml(sl.image)}" alt="" class="w-full h-full object-cover" />
+        </button>
+      `).join("");
+      thumbs.querySelectorAll("[data-lb-thumb]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.lightboxIndex = Number(btn.dataset.lbThumb);
+          renderLightbox();
+        });
+      });
+    }
+
+    function workCardHtml(w) {
+      const isSaved = state.bookmarks.includes(w.id);
+      return `
+        <article class="work-card rounded-2xl overflow-hidden flex flex-col">
+          <button type="button" data-read-work="${escapeHtml(w.id)}" class="aspect-[4/3] w-full overflow-hidden text-left focus:outline-none relative" style="background: radial-gradient(circle at 70% 30%, rgba(212,175,122,0.18), rgba(20,14,22,0.96));">
+            <img src="${escapeHtml(w.image || PHOTOS.openBook)}" alt="" onerror="this.style.display='none'" class="w-full h-full object-cover" />
+          </button>
+          <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <button type="button" data-jump-cat="${escapeHtml(w.category)}" class="text-[10px] uppercase tracking-[0.2em] gold-text font-semibold hover:underline">${escapeHtml(w.category)}</button>
+                <span class="text-[11px] soft-text">${w.rating ? `<span class="gold-text mr-1.5">${"★".repeat(w.rating)}</span>` : ""}${w.readTime} min</span>
+              </div>
+              <button type="button" data-read-work="${escapeHtml(w.id)}" class="text-left focus:outline-none">
+                <h3 class="font-editorial text-2xl font-medium leading-snug hover:text-[var(--gold)] transition-colors mb-2">${escapeHtml(w.title)}</h3>
+              </button>
+              <p class="text-xs muted-text leading-relaxed line-clamp-3">${escapeHtml(w.excerpt)}</p>
+            </div>
+            <div class="pt-3.5 border-t border-hairline flex items-center justify-between gap-2 text-xs muted-text">
+              <div class="truncate">
+                <span class="text-[#F5F0E7] font-medium">${escapeHtml(w.author)}</span>
+                <span class="mx-1.5 opacity-40">•</span>
+                <span>${formatDate(w.date)}</span>
+              </div>
+              <button type="button" data-bookmark-work="${escapeHtml(w.id)}" class="p-1.5 rounded-full hover:bg-white/5 transition-colors shrink-0" title="Save work">
+                <i data-lucide="bookmark" class="w-4 h-4 ${isSaved ? "fill-current gold-text" : ""}"></i>
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderHomeFeatured() {
+      const grid = document.getElementById("homeFeaturedGrid");
+      const list = state.works.slice(0, 6);
+      grid.innerHTML = list.map(workCardHtml).join("");
+    }
+
+    function getCategoryCount(name) {
+      if (name === "All") return state.works.length;
+      return state.works.filter(w => w.category.toLowerCase() === name.toLowerCase()).length;
+    }
+
+    function getFilteredWorks() {
+      const q = state.searchQuery.trim().toLowerCase();
+      let list = state.works.filter(w => {
+        const mc = state.activeCategory === "All" || w.category.toLowerCase() === state.activeCategory.toLowerCase();
+        const mq = !q || w.title.toLowerCase().includes(q) || w.author.toLowerCase().includes(q) || w.category.toLowerCase().includes(q) || w.excerpt.toLowerCase().includes(q);
+        return mc && mq;
+      });
+      if (state.sortBy === "newest") list.sort((a, b) => new Date(b.date) - new Date(a.date));
+      else if (state.sortBy === "shortest") list.sort((a, b) => a.readTime - b.readTime);
+      else if (state.sortBy === "longest") list.sort((a, b) => b.readTime - a.readTime);
+      else list.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || new Date(b.date) - new Date(a.date));
+      return list;
+    }
+
+    function renderCategoryStrip() {
+      const strip = document.getElementById("categoryStrip");
+      const items = [{ name: "All" }, ...state.categories];
+      strip.innerHTML = items.map(c => {
+        const active = state.activeCategory.toLowerCase() === c.name.toLowerCase();
+        return `
+          <button type="button" data-cat-filter="${escapeHtml(c.name)}" class="cat-pill ${active ? "active" : ""} px-4 py-1.5 rounded-full text-xs font-medium inline-flex items-center gap-1.5">
+            <span>${escapeHtml(c.name)}</span>
+            <span class="opacity-65 text-[11px]">${getCategoryCount(c.name)}</span>
+          </button>`;
+      }).join("");
+      strip.querySelectorAll("[data-cat-filter]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeCategory = btn.dataset.catFilter;
+          renderPublishedPage();
+        });
+      });
+
+      const catOptions = state.categories.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join("");
+      document.getElementById("pubCategory").innerHTML = catOptions;
+      document.getElementById("subCategory").innerHTML = catOptions;
+    }
+
+    function renderPublishedPage() {
+      renderCategoryStrip();
+      const filtered = getFilteredWorks();
+      const grid = document.getElementById("publishedGrid");
+      const indexList = document.getElementById("publishedIndexList");
+      const empty = document.getElementById("publishedEmpty");
+      document.getElementById("publishedCountLabel").textContent = `${filtered.length} ${filtered.length === 1 ? "work" : "works"}`;
+
+      if (!filtered.length) {
+        grid.classList.add("hidden");
+        indexList.classList.add("hidden");
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      if (state.layoutMode === "grid") {
+        grid.classList.remove("hidden");
+        indexList.classList.add("hidden");
+        grid.innerHTML = filtered.map(workCardHtml).join("");
+      } else {
+        grid.classList.add("hidden");
+        indexList.classList.remove("hidden");
+        indexList.innerHTML = filtered.map((w, i) => `
+          <button type="button" data-read-work="${escapeHtml(w.id)}" class="w-full glass-panel hover:border-[var(--gold)] transition-colors rounded-xl px-5 py-4 flex items-center justify-between gap-4 text-left">
+            <div class="flex items-center gap-4 min-w-0">
+              <span class="font-editorial text-xl gold-text w-7 shrink-0">${String(i + 1).padStart(2, "0")}</span>
+              <div class="min-w-0">
+                <div class="font-editorial text-xl font-medium truncate">${escapeHtml(w.title)}</div>
+                <div class="text-xs muted-text truncate">${escapeHtml(w.author)} • ${escapeHtml(w.category)}</div>
+              </div>
+            </div>
+            <div class="text-xs soft-text shrink-0 hidden sm:block">${formatDate(w.date)} • ${w.readTime} min</div>
+          </button>
+        `).join("");
+      }
+      bindDynamicWorkButtons();
+      lucide.createIcons();
+    }
+
+    function renderVolunteersPage() {
+      document.getElementById("volunteerRolesGrid").innerHTML = VOLUNTEER_ROLES.map(r => `
+        <div class="glass-panel rounded-2xl p-6 space-y-3 hover:border-[var(--gold-dim)] transition-colors">
+          <span class="text-[10px] uppercase tracking-[0.22em] gold-text font-semibold">${escapeHtml(r.type)}</span>
+          <h3 class="font-editorial text-2xl font-medium">${escapeHtml(r.title)}</h3>
+          <p class="text-xs muted-text leading-relaxed">${escapeHtml(r.desc)}</p>
+        </div>
+      `).join("");
+
+      document.getElementById("volRole").innerHTML = VOLUNTEER_ROLES.map(r => `<option value="${escapeHtml(r.title)}">${escapeHtml(r.title)}</option>`).join("");
+    }
+
+    function renderBookmarks() {
+      const badge = document.getElementById("bookmarkBadge");
+      const list = document.getElementById("bookmarksList");
+      const saved = state.works.filter(w => state.bookmarks.includes(w.id));
+      if (saved.length) {
+        badge.textContent = saved.length;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+      if (!saved.length) {
+        list.innerHTML = `<div class="text-center py-14 muted-text text-xs">No saved works yet. Tap the bookmark icon on any piece.</div>`;
+        return;
+      }
+      list.innerHTML = saved.map(w => `
+        <div class="glass-panel rounded-xl p-4 flex items-start justify-between gap-3">
+          <button type="button" data-bm-open="${escapeHtml(w.id)}" class="text-left flex-1">
+            <div class="text-[10px] uppercase tracking-[0.18em] gold-text font-semibold mb-1">${escapeHtml(w.category)}</div>
+            <div class="font-editorial text-lg font-medium leading-snug hover:text-[var(--gold)]">${escapeHtml(w.title)}</div>
+            <div class="text-xs muted-text mt-1">${escapeHtml(w.author)}</div>
+          </button>
+          <button type="button" data-bm-remove="${escapeHtml(w.id)}" class="p-1.5 muted-text hover:text-[var(--rose)]" aria-label="Remove">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join("");
+      list.querySelectorAll("[data-bm-open]").forEach(b => b.addEventListener("click", () => {
+        closeModal("bookmarksDrawer");
+        openReader(b.dataset.bmOpen);
+      }));
+      list.querySelectorAll("[data-bm-remove]").forEach(b => b.addEventListener("click", () => toggleBookmark(b.dataset.bmRemove)));
+    }
+
+    function toggleBookmark(id) {
+      const idx = state.bookmarks.indexOf(id);
+      if (idx === -1) { state.bookmarks.push(id); toast("Saved to Reading List."); }
+      else { state.bookmarks.splice(idx, 1); toast("Removed from Reading List."); }
+      saveState();
+      renderHomeFeatured();
+      renderPublishedPage();
+      renderBookmarks();
+      updateReaderBookmarkIcon();
+      bindDynamicWorkButtons();
+      lucide.createIcons();
+    }
+
+    function updateReaderBookmarkIcon() {
+      if (!state.activeWorkId) return;
+      const saved = state.bookmarks.includes(state.activeWorkId);
+      document.getElementById("readerBookmarkBtn").innerHTML = `<i data-lucide="bookmark" class="w-4 h-4 ${saved ? "fill-current gold-text" : ""}"></i>`;
+    }
+
+    function openReader(id) {
+      const w = state.works.find(x => x.id === id);
+      if (!w) return;
+      state.activeWorkId = id;
+      document.getElementById("readerCategoryBadge").textContent = `${w.category} ${w.tag ? "• " + w.tag : ""}`;
+      const paras = (Array.isArray(w.body) ? w.body : String(w.body).split(/\n\s*\n/)).map(p => p.trim()).filter(Boolean);
+      const related = state.works.filter(x => x.id !== w.id && x.category === w.category).slice(0, 2);
+
+      document.getElementById("readerContent").innerHTML = `
+        <header class="mb-8">
+          <h1 class="font-editorial text-4xl sm:text-5xl font-medium leading-[1.08] mb-4">${escapeHtml(w.title)}</h1>
+          <p class="font-editorial italic text-xl muted-text leading-relaxed mb-5">${escapeHtml(w.excerpt)}</p>
+          <div class="flex items-center gap-3 text-xs soft-text pb-5 border-b border-hairline">
+            <span class="text-[#F5F0E7] font-medium">${escapeHtml(w.author)}</span>
+            <span>•</span><span>${formatDate(w.date)}</span>
+            <span>•</span><span>${w.readTime} min read</span>
+          </div>
+        </header>
+        ${w.image ? `<div class="rounded-2xl overflow-hidden border border-hairline mb-8 aspect-[16/10]"><img src="${escapeHtml(w.image)}" alt="" onerror="this.style.display='none'" class="w-full h-full object-cover" /></div>` : ""}
+        <div id="readerBodyText" class="font-editorial" style="font-size:${state.readerFontSize}px; line-height:1.75; color:#EAE4D9;">
+          ${paras.map((p, i) => `<p class="${i === 0 ? "drop-cap" : ""} mb-5">${escapeHtml(p)}</p>`).join("")}
+        </div>
+        ${related.length ? `
+          <div class="mt-12 pt-8 border-t border-hairline">
+            <div class="text-[10px] uppercase tracking-[0.22em] gold-text font-semibold mb-4">More in ${escapeHtml(w.category)}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${related.map(r => `
+                <button type="button" data-related-id="${escapeHtml(r.id)}" class="glass-panel rounded-xl p-4 text-left hover:border-[var(--gold)] transition-colors">
+                  <div class="font-editorial text-xl font-medium mb-1">${escapeHtml(r.title)}</div>
+                  <div class="text-xs muted-text">${escapeHtml(r.author)}</div>
+                </button>`).join("")}
+            </div>
+          </div>` : ""}
+      `;
+      document.querySelectorAll("[data-related-id]").forEach(b => b.addEventListener("click", () => openReader(b.dataset.relatedId)));
+      document.getElementById("readerScrollArea").scrollTop = 0;
+      document.getElementById("readerProgressBar").style.width = "0%";
+      updateReaderBookmarkIcon();
+      openModal("readerModal");
+      lucide.createIcons();
+    }
+
+    function renderStudioManagers() {
+      // Slides manager
+      const slidesList = document.getElementById("manageSlidesList");
+      slidesList.innerHTML = state.slides.map((s, i) => `
+        <div class="glass-panel rounded-xl p-3.5 flex items-center gap-4">
+          <img src="${escapeHtml(s.image)}" alt="" class="w-20 h-14 rounded-lg object-cover border border-hairline shrink-0" />
+          <div class="flex-1 min-w-0">
+            <div class="text-[10px] uppercase tracking-[0.16em] gold-text">${escapeHtml(s.tag || "Slide")}</div>
+            <div class="font-editorial text-lg font-medium truncate">${escapeHtml(s.title)}</div>
+          </div>
+          <button type="button" data-del-slide="${escapeHtml(s.id)}" class="px-3 py-1.5 rounded-full btn-ghost text-[11px] hover:text-[var(--rose)] shrink-0" ${state.slides.length <= 1 ? "disabled opacity-40" : ""}>Remove</button>
+        </div>
+      `).join("");
+      slidesList.querySelectorAll("[data-del-slide]").forEach(b => b.addEventListener("click", () => {
+        if (state.slides.length <= 1) return;
+        state.slides = state.slides.filter(s => s.id !== b.dataset.delSlide);
+        state.heroIndex = 0;
+        saveState();
+        renderAll();
+        toast("Slide removed.");
+      }));
+
+      // Categories manager
+      const catMgr = document.getElementById("manageCategoriesList");
+      catMgr.innerHTML = state.categories.map(c => {
+        const cnt = getCategoryCount(c.name);
+        return `
+          <div class="glass-panel rounded-xl px-4 py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-sm font-medium">${escapeHtml(c.name)} <span class="text-xs soft-text">(${cnt})</span></div>
+              <div class="text-[11px] muted-text truncate">${escapeHtml(c.desc || "")}</div>
+            </div>
+            <button type="button" data-del-cat="${escapeHtml(c.id)}" class="text-xs muted-text hover:text-[var(--rose)] shrink-0 ${cnt > 0 ? "opacity-35 cursor-not-allowed" : ""}" ${cnt > 0 ? "disabled" : ""}>Remove</button>
+          </div>
+        `;
+      }).join("");
+      catMgr.querySelectorAll("[data-del-cat]").forEach(b => b.addEventListener("click", () => {
+        state.categories = state.categories.filter(c => c.id !== b.dataset.delCat);
+        saveState();
+        renderAll();
+        toast("Category removed.");
+      }));
+
+      // Inbox submissions
+      const subList = document.getElementById("inboxSubmissionsList");
+      subList.innerHTML = state.submissions.length
+        ? state.submissions.map(s => `
+            <div class="glass-panel rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-[10px] uppercase tracking-[0.16em] gold-text">${escapeHtml(s.category)} • ${formatDate(s.date)}</div>
+                <div class="font-editorial text-xl font-medium truncate">${escapeHtml(s.title)}</div>
+                <div class="text-xs muted-text">${escapeHtml(s.author)} (${escapeHtml(s.email)})</div>
+              </div>
+              <button type="button" data-promote-sub="${escapeHtml(s.id)}" class="px-4 py-2 rounded-full btn-gold text-[11px] uppercase tracking-[0.14em] shrink-0">Publish Now</button>
+            </div>`).join("")
+        : `<div class="text-xs soft-text">No submissions yet. Try submitting a piece on the Submissions page.</div>`;
+
+      subList.querySelectorAll("[data-promote-sub]").forEach(b => b.addEventListener("click", () => {
+        const sub = state.submissions.find(x => x.id === b.dataset.promoteSub);
+        if (!sub) return;
+        state.works.unshift({
+          id: "w-" + Date.now(),
+          title: sub.title,
+          author: sub.author,
+          category: sub.category,
+          date: new Date().toISOString().slice(0, 10),
+          readTime: Math.max(2, Math.round(sub.body.split(/\s+/).length / 180)),
+          featured: true,
+          tag: "Accepted",
+          image: sub.image || PHOTOS.candle,
+          excerpt: sub.body.slice(0, 145) + (sub.body.length > 145 ? "..." : ""),
+          body: sub.body.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
+        });
+        state.submissions = state.submissions.filter(x => x.id !== sub.id);
+        saveState();
+        renderAll();
+        toast(`Published “${sub.title}” to Published Works!`);
+      }));
+
+      // Inbox volunteers
+      const volList = document.getElementById("inboxVolunteersList");
+      volList.innerHTML = state.volunteers.length
+        ? state.volunteers.map(v => `
+            <div class="glass-panel rounded-xl p-4 space-y-1">
+              <div class="text-[10px] uppercase tracking-[0.16em] gold-text">${escapeHtml(v.role)} • ${formatDate(v.date)}</div>
+              <div class="text-sm font-medium">${escapeHtml(v.name)} <span class="muted-text font-normal">(${escapeHtml(v.email)})</span></div>
+              <p class="text-xs muted-text">${escapeHtml(v.note)}</p>
+            </div>`).join("")
+        : `<div class="text-xs soft-text">No volunteer applications yet.</div>`;
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+      const anyOpen = ["readerModal", "lightboxModal", "bookmarksDrawer", "studioModal"].some(mid => !document.getElementById(mid).classList.contains("hidden"));
+      if (!anyOpen) document.body.style.overflow = "";
+    }
+
+    function openStudio(tabName = "site") {
+      switchStudioTab(tabName);
+      openModal("studioModal");
+    }
+
+    function switchStudioTab(tab) {
+      document.querySelectorAll(".studio-tab").forEach(b => {
+        const active = b.dataset.studioTab === tab;
+        b.style.borderColor = active ? "var(--gold)" : "transparent";
+        b.style.color = active ? "var(--gold)" : "var(--ink-muted)";
+      });
+      ["site", "slides", "themes", "publish", "categories", "sections", "inbox"].forEach(t => {
+        document.getElementById(`studioTab-${t}`).classList.toggle("hidden", t !== tab);
+      });
+    }
+
+    function downloadFile(name, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportHtmlFile() {
+      const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const updated = html
+        .replace(/const DEFAULT_SITE = \{[\s\S]*?\};/, `const DEFAULT_SITE = ${JSON.stringify(state.site)};`)
+        .replace(/const DEFAULT_SLIDES = \[[\s\S]*?\];/, `const DEFAULT_SLIDES = ${JSON.stringify(state.slides)};`)
+        .replace(/const DEFAULT_CATEGORIES = \[[\s\S]*?\];/, `const DEFAULT_CATEGORIES = ${JSON.stringify(state.categories)};`)
+        .replace(/const DEFAULT_WORKS = \[[\s\S]*?\];/, `const DEFAULT_WORKS = ${JSON.stringify(state.works)};`)
+        .replace(/const DEFAULT_CUSTOM_SECTIONS = \[[\s\S]*?\];/, `const DEFAULT_CUSTOM_SECTIONS = ${JSON.stringify(state.customSections)};`);
+      downloadFile("index.html", updated, "text/html;charset=utf-8");
+      toast("Downloaded index.html ready for free hosting!");
+    }
+
+    function bindDynamicWorkButtons() {
+      document.querySelectorAll("[data-read-work]").forEach(btn => {
+        btn.addEventListener("click", () => openReader(btn.dataset.readWork));
+      });
+      document.querySelectorAll("[data-bookmark-work]").forEach(btn => {
+        btn.addEventListener("click", (e) => { e.stopPropagation(); toggleBookmark(btn.dataset.bookmarkWork); });
+      });
+      document.querySelectorAll("[data-jump-cat]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.activeCategory = btn.dataset.jumpCat;
+          navigate("published");
+          renderPublishedPage();
+        });
+      });
+    }
+
+    function renderNavDropdown() {
+      const box = document.getElementById("navGenreDropdownList");
+      if (!box) return;
+      box.innerHTML = `
+        <button type="button" data-nav-cat="All" class="w-full text-left px-3 py-2 rounded-lg text-xs hover:bg-white/5 flex items-center justify-between gold-text font-medium">
+          <span>All Curations</span><span class="opacity-65">${state.works.length}</span>
+        </button>
+        <div class="my-1.5 h-px" style="background: var(--border);"></div>
+      ` + state.categories.map(c => `
+        <button type="button" data-nav-cat="${escapeHtml(c.name)}" class="w-full text-left px-3 py-1.5 rounded-lg text-xs muted-text hover:text-[#F5F0E7] hover:bg-white/5 flex items-center justify-between transition-colors">
+          <span>${escapeHtml(c.name)}</span>
+          <span class="opacity-50 text-[10px]">${getCategoryCount(c.name)}</span>
+        </button>
+      `).join("");
+      box.querySelectorAll("[data-nav-cat]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.activeCategory = btn.dataset.navCat;
+          document.getElementById("curationsDropdown")?.classList.remove("open");
+          navigate("published");
+          renderPublishedPage();
+        });
+      });
+    }
+
+    function renderMonthlyTheme() {
+      const active = state.monthlyThemes.find(t => t.id === state.activeThemeId) || state.monthlyThemes[0];
+      if (!active) return;
+      document.getElementById("activeThemeMonth").textContent = active.month;
+      document.getElementById("activeThemeTitle").textContent = active.title;
+      document.getElementById("activeThemeDesc").textContent = active.desc;
+
+      const pills = document.getElementById("monthlyThemePills");
+      pills.innerHTML = state.monthlyThemes.map(t => {
+        const isAct = t.id === active.id;
+        return `<button type="button" data-theme-pick="${escapeHtml(t.id)}" class="cat-pill ${isAct ? "active" : ""} px-3 py-1 rounded-full text-[11px]">${escapeHtml(t.month.split(" ")[0])}</button>`;
+      }).join("");
+      pills.querySelectorAll("[data-theme-pick]").forEach(b => {
+        b.addEventListener("click", () => {
+          state.activeThemeId = b.dataset.themePick;
+          saveState();
+          renderMonthlyTheme();
+        });
+      });
+    }
+
+    function renderBookClubPage() {
+      const bc = state.bookClub;
+      if (!bc) return;
+      document.getElementById("bcCoverImg").src = bc.cover || PHOTOS.library;
+      document.getElementById("bcMeetingBadge").textContent = bc.meeting || "Monthly Meetup";
+      document.getElementById("bcMonthLabel").textContent = bc.month || "Monthly Pick";
+      document.getElementById("bcBookTitle").textContent = bc.title;
+      document.getElementById("bcBookAuthor").textContent = `by ${bc.author}`;
+      document.getElementById("bcBookDesc").textContent = bc.desc;
+      document.getElementById("bcMemberCountLabel").textContent = `${24 + state.bookClubMembers.length} members reading together`;
+
+      document.getElementById("bcScheduleGrid").innerHTML = (bc.schedule || []).map(sc => `
+        <div class="rounded-xl border border-hairline px-3.5 py-2.5" style="background: rgba(255,255,255,0.02);">
+          <div class="text-[10px] uppercase tracking-[0.18em] gold-text font-semibold">${escapeHtml(sc.week)}</div>
+          <div class="muted-text mt-0.5">${escapeHtml(sc.text)}</div>
+        </div>
+      `).join("");
+
+      const totalVotes = (bc.poll || []).reduce((acc, p) => acc + p.votes, 0) || 1;
+      document.getElementById("bcPollList").innerHTML = (bc.poll || []).map(p => {
+        const pct = Math.round((p.votes / totalVotes) * 100);
+        const picked = state.votedPollId === p.id;
+        return `
+          <button type="button" data-vote-id="${escapeHtml(p.id)}" class="w-full text-left p-3.5 rounded-xl border ${picked ? "border-[var(--gold)]" : "border-hairline"} hover:border-[var(--gold)] transition-colors space-y-2" style="background: rgba(255,255,255,0.02);">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-medium">${escapeHtml(p.title)}</span>
+              <span class="gold-text font-semibold shrink-0">${pct}%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: rgba(255,255,255,0.07);">
+              <div class="poll-bar-fill h-full rounded-full" style="width: ${pct}%;"></div>
+            </div>
+          </button>
+        `;
+      }).join("");
+      document.querySelectorAll("[data-vote-id]").forEach(b => {
+        b.addEventListener("click", () => {
+          const id = b.dataset.voteId;
+          if (state.votedPollId === id) return;
+          if (state.votedPollId) {
+            const prev = bc.poll.find(x => x.id === state.votedPollId);
+            if (prev && prev.votes > 0) prev.votes--;
+          }
+          const target = bc.poll.find(x => x.id === id);
+          if (target) target.votes++;
+          state.votedPollId = id;
+          saveState();
+          renderBookClubPage();
+          toast("Your vote has been counted!");
+        });
+      });
+
+      document.getElementById("bcCommentsList").innerHTML = (bc.comments || []).map(c => `
+        <div class="rounded-xl border border-hairline p-4 space-y-1.5" style="background: rgba(255,255,255,0.02);">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="font-medium">${escapeHtml(c.name)} ${c.tag ? `<span class="gold-text font-normal ml-1.5">• ${escapeHtml(c.tag)}</span>` : ""}</span>
+            <span class="soft-text">${formatDate(c.date)}</span>
+          </div>
+          <p class="font-editorial text-lg muted-text leading-relaxed">${escapeHtml(c.text)}</p>
+        </div>
+      `).join("");
+
+      // Sync Studio edit fields
+      document.getElementById("bceTitle").value = bc.title;
+      document.getElementById("bceAuthor").value = bc.author;
+      document.getElementById("bceMeeting").value = bc.meeting || "";
+      document.getElementById("bceImgUrl").value = (bc.cover || "").startsWith("http") ? bc.cover : "";
+      document.getElementById("bceDesc").value = bc.desc || "";
+
+      const bcMembersBox = document.getElementById("inboxBookClubList");
+      if (bcMembersBox) {
+        bcMembersBox.innerHTML = state.bookClubMembers.length
+          ? state.bookClubMembers.map(m => `
+              <div class="glass-panel rounded-xl px-4 py-2.5 flex items-center justify-between text-xs">
+                <span><strong>${escapeHtml(m.name)}</strong> <span class="muted-text">(${escapeHtml(m.email)})</span></span>
+                <span class="soft-text">${formatDate(m.date)}</span>
+              </div>`).join("")
+          : `<div class="text-xs soft-text">No new signups yet.</div>`;
+      }
+    }
+
+    function renderCustomSections() {
+      const dNav = document.getElementById("customDesktopNavLinks");
+      const mNav = document.getElementById("customMobileNavLinks");
+      const pagesBox = document.getElementById("customPagesContainer");
+      const mgr = document.getElementById("manageCustomSectionsList");
+
+      if (dNav) {
+        dNav.innerHTML = state.customSections.map(sec =>
+          `<button type="button" data-nav="${escapeHtml(sec.id)}" class="nav-link ${state.currentPage === sec.id ? "active" : ""}">${escapeHtml(sec.navLabel)}</button>`
+        ).join("");
+        dNav.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => navigate(b.dataset.nav)));
+      }
+      if (mNav) {
+        mNav.innerHTML = state.customSections.map(sec =>
+          `<button type="button" data-nav="${escapeHtml(sec.id)}" class="block w-full text-left py-2 text-xs uppercase tracking-[0.2em] nav-link">${escapeHtml(sec.navLabel)}</button>`
+        ).join("");
+        mNav.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => navigate(b.dataset.nav)));
+      }
+      if (pagesBox) {
+        pagesBox.innerHTML = state.customSections.map(sec => {
+          const paras = String(sec.body || "").split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+          const hidden = state.currentPage === sec.id ? "" : "hidden";
+          return `
+            <section id="page-${escapeHtml(sec.id)}" class="page-view ${hidden} max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 space-y-10">
+              <div class="max-w-3xl space-y-4">
+                <p class="text-[10px] uppercase tracking-[0.3em] gold-text font-semibold">${escapeHtml(sec.eyebrow || sec.navLabel)}</p>
+                <h1 class="font-editorial text-5xl sm:text-6xl font-medium leading-[1.04]">${escapeHtml(sec.title)}</h1>
+                <div class="gold-rule w-32"></div>
+              </div>
+              ${sec.image ? `<div class="rounded-3xl overflow-hidden border border-hairline aspect-[16/9] max-h-[500px] shadow-2xl"><img src="${escapeHtml(sec.image)}" alt="" onerror="this.style.display='none'" class="w-full h-full object-cover" /></div>` : ""}
+              <div class="glass-panel rounded-3xl p-8 sm:p-12 space-y-5 font-editorial text-xl sm:text-2xl leading-[1.68] muted-text">
+                ${paras.map(p => `<p>${escapeHtml(p)}</p>`).join("")}
+              </div>
+              <button type="button" data-studio-jump="sections" class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] gold-text hover:opacity-80">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                <span>Manage Custom Sections</span>
+              </button>
+            </section>`;
+        }).join("");
+        pagesBox.querySelectorAll("[data-studio-jump]").forEach(b => b.addEventListener("click", () => openStudio(b.dataset.studioJump)));
+      }
+      if (mgr) {
+        mgr.innerHTML = state.customSections.length
+          ? state.customSections.map(sec => `
+              <div class="glass-panel rounded-xl px-4 py-3 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="text-sm font-medium">${escapeHtml(sec.navLabel)} <span class="text-xs soft-text">• ${escapeHtml(sec.title)}</span></div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" data-view-sec="${escapeHtml(sec.id)}" class="text-xs gold-text hover:underline">Open</button>
+                  <button type="button" data-del-sec="${escapeHtml(sec.id)}" class="text-xs muted-text hover:text-[var(--rose)]">Delete</button>
+                </div>
+              </div>`).join("")
+          : `<div class="text-xs soft-text">No extra custom sections yet. Use the form above whenever you want to add one!</div>`;
+        mgr.querySelectorAll("[data-view-sec]").forEach(b => b.addEventListener("click", () => {
+          closeModal("studioModal");
+          navigate(b.dataset.viewSec);
+        }));
+        mgr.querySelectorAll("[data-del-sec]").forEach(b => b.addEventListener("click", () => {
+          const id = b.dataset.delSec;
+          state.customSections = state.customSections.filter(x => x.id !== id);
+          if (state.currentPage === id) navigate("home");
+          saveState();
+          renderCustomSections();
+          toast("Custom section removed.");
+        }));
+      }
+    }
+
+    function renderAll() {
+      renderSiteIdentity();
+      renderHeroSlideshow();
+      renderHomeFeatured();
+      renderHomeGallery();
+      renderPublishedPage();
+      renderVolunteersPage();
+      renderBookmarks();
+      renderCustomSections();
+      renderNavDropdown();
+      renderMonthlyTheme();
+      renderBookClubPage();
+      renderStudioManagers();
+      bindDynamicWorkButtons();
+      lucide.createIcons();
+    }
+
+    function initEvents() {
+      // Navigation
+      document.querySelectorAll("[data-nav]").forEach(btn => {
+        btn.addEventListener("click", () => navigate(btn.dataset.nav));
+      });
+      document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+        document.getElementById("mobileNavPanel").classList.toggle("hidden");
+      });
+
+      // Hero slideshow controls
+      document.getElementById("heroPrevBtn").addEventListener("click", () => { nextSlide(-1); restartHeroTimer(); });
+      document.getElementById("heroNextBtn").addEventListener("click", () => { nextSlide(1); restartHeroTimer(); });
+      document.getElementById("heroAutoplayBtn").addEventListener("click", () => {
+        state.heroAutoplay = !state.heroAutoplay;
+        restartHeroTimer();
+        renderHeroSlideshow();
+      });
+      document.getElementById("heroReadBtn").addEventListener("click", () => {
+        const s = state.slides[state.heroIndex];
+        if (s?.targetArticleId && state.works.some(w => w.id === s.targetArticleId)) openReader(s.targetArticleId);
+        else navigate("published");
+      });
+      document.getElementById("heroOpenSlideshowBtn").addEventListener("click", () => openLightbox(state.heroIndex));
+      document.getElementById("openLightboxBtn").addEventListener("click", () => openLightbox(0));
+      document.getElementById("mobileLightboxBtn").addEventListener("click", () => {
+        document.getElementById("mobileNavPanel").classList.add("hidden");
+        openLightbox(0);
+      });
+      document.getElementById("openLightboxFromStripBtn").addEventListener("click", () => openLightbox(0));
+
+      // Lightbox controls
+      document.getElementById("closeLightboxBtn").addEventListener("click", () => closeModal("lightboxModal"));
+      document.getElementById("lightboxPrevBtn").addEventListener("click", () => { state.lightboxIndex = (state.lightboxIndex - 1 + state.slides.length) % state.slides.length; renderLightbox(); });
+      document.getElementById("lightboxNextBtn").addEventListener("click", () => { state.lightboxIndex = (state.lightboxIndex + 1) % state.slides.length; renderLightbox(); });
+      document.getElementById("lightboxPrevMobileBtn").addEventListener("click", () => { state.lightboxIndex = (state.lightboxIndex - 1 + state.slides.length) % state.slides.length; renderLightbox(); });
+      document.getElementById("lightboxNextMobileBtn").addEventListener("click", () => { state.lightboxIndex = (state.lightboxIndex + 1) % state.slides.length; renderLightbox(); });
+
+      // Search, sort, layout
+      const searchEl = document.getElementById("searchInput");
+      const clearEl = document.getElementById("clearSearchBtn");
+      searchEl.addEventListener("input", () => {
+        state.searchQuery = searchEl.value;
+        clearEl.classList.toggle("hidden", !searchEl.value);
+        renderPublishedPage();
+      });
+      clearEl.addEventListener("click", () => {
+        searchEl.value = ""; state.searchQuery = ""; clearEl.classList.add("hidden"); renderPublishedPage();
+      });
+      document.getElementById("sortSelect").addEventListener("change", e => { state.sortBy = e.target.value; renderPublishedPage(); });
+      document.getElementById("layoutGridBtn").addEventListener("click", () => { state.layoutMode = "grid"; renderPublishedPage(); });
+      document.getElementById("layoutIndexBtn").addEventListener("click", () => { state.layoutMode = "index"; renderPublishedPage(); });
+      document.getElementById("resetFilterBtn").addEventListener("click", () => {
+        state.activeCategory = "All"; state.searchQuery = ""; searchEl.value = ""; clearEl.classList.add("hidden"); renderPublishedPage();
+      });
+
+      // Bookmarks & Studio openers
+      document.getElementById("openBookmarksBtn").addEventListener("click", () => openModal("bookmarksDrawer"));
+      document.getElementById("closeBookmarksBtn").addEventListener("click", () => closeModal("bookmarksDrawer"));
+      document.getElementById("openStudioBtn").addEventListener("click", () => openStudio("site"));
+      document.getElementById("closeStudioBtn").addEventListener("click", () => closeModal("studioModal"));
+      document.querySelectorAll("[data-studio-jump]").forEach(b => b.addEventListener("click", () => openStudio(b.dataset.studioJump)));
+      document.querySelectorAll(".studio-tab").forEach(b => b.addEventListener("click", () => switchStudioTab(b.dataset.studioTab)));
+
+      // Reader controls
+      document.getElementById("closeReaderBtn").addEventListener("click", () => closeModal("readerModal"));
+      document.getElementById("fontSmallerBtn").addEventListener("click", () => {
+        state.readerFontSize = Math.max(16, state.readerFontSize - 1);
+        const body = document.getElementById("readerBodyText");
+        if (body) body.style.fontSize = `${state.readerFontSize}px`;
+        saveState();
+      });
+      document.getElementById("fontLargerBtn").addEventListener("click", () => {
+        state.readerFontSize = Math.min(28, state.readerFontSize + 1);
+        const body = document.getElementById("readerBodyText");
+        if (body) body.style.fontSize = `${state.readerFontSize}px`;
+        saveState();
+      });
+      document.getElementById("readerBookmarkBtn").addEventListener("click", () => {
+        if (state.activeWorkId) toggleBookmark(state.activeWorkId);
+      });
+      document.getElementById("readerShareBtn").addEventListener("click", () => {
+        const w = state.works.find(x => x.id === state.activeWorkId);
+        if (!w) return;
+        const text = `"${w.title}" by ${w.author} — ${state.site.brandName}: ${state.site.brandSub}`;
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        } else {
+          const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+        }
+        toast("Citation copied to clipboard.");
+      });
+      document.getElementById("readerScrollArea").addEventListener("scroll", e => {
+        const el = e.target;
+        const max = el.scrollHeight - el.clientHeight;
+        document.getElementById("readerProgressBar").style.width = `${max > 0 ? Math.min(100, (el.scrollTop / max) * 100) : 0}%`;
+      });
+
+      // Studio: Save site identity
+      document.getElementById("siteSettingsForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const uploaded = await readImageFile(document.getElementById("setAboutImgFile"));
+        state.site.brandName = document.getElementById("setBrandName").value.trim() || "Penelope";
+        state.site.brandSub = document.getElementById("setBrandSub").value.trim() || "Voices and Verses";
+        state.site.introHeadline = document.getElementById("setIntroHeadline").value.trim();
+        state.site.introBody = document.getElementById("setIntroBody").value.trim();
+        state.site.motive = document.getElementById("setMotive").value.trim();
+        const urlImg = document.getElementById("setAboutImg").value.trim();
+        if (uploaded) state.site.aboutImage = uploaded;
+        else if (urlImg) state.site.aboutImage = urlImg;
+        saveState();
+        renderAll();
+        toast("Site identity & motive updated!");
+      });
+
+      // Studio: Add slide
+      document.getElementById("addSlideForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const uploaded = await readImageFile(document.getElementById("slideImgFileInput"));
+        const url = document.getElementById("slideImgUrlInput").value.trim();
+        const image = uploaded || url || PHOTOS.candle;
+        state.slides.push({
+          id: "slide-" + Date.now(),
+          tag: document.getElementById("slideTagInput").value.trim() || "Curated Slide",
+          title: document.getElementById("slideTitleInput").value.trim(),
+          desc: document.getElementById("slideDescInput").value.trim(),
+          image
+        });
+        state.heroIndex = state.slides.length - 1;
+        saveState();
+        e.target.reset();
+        renderAll();
+        toast("Added slide to slideshow!");
+      });
+
+      // Studio: Publish work
+      document.getElementById("publishForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const uploaded = await readImageFile(document.getElementById("pubImgFile"));
+        const url = document.getElementById("pubImgUrl").value.trim();
+        const newWork = {
+          id: "w-" + Date.now(),
+          title: document.getElementById("pubTitle").value.trim(),
+          author: document.getElementById("pubAuthor").value.trim(),
+          category: document.getElementById("pubCategory").value,
+          date: new Date().toISOString().slice(0, 10),
+          readTime: Math.max(1, parseInt(document.getElementById("pubReadTime").value, 10) || 5),
+          featured: true,
+          tag: document.getElementById("pubTag").value.trim() || "New",
+          image: uploaded || url || PHOTOS.candle,
+          excerpt: document.getElementById("pubExcerpt").value.trim(),
+          body: document.getElementById("pubBody").value.trim().split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
+        };
+        state.works.unshift(newWork);
+        saveState();
+        e.target.reset();
+        renderAll();
+        closeModal("studioModal");
+        navigate("published");
+        toast(`Published “${newWork.title}”!`);
+      });
+
+      // Studio: Add category
+      document.getElementById("addCategoryForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const name = document.getElementById("newCatName").value.trim();
+        if (!name) return;
+        if (state.categories.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+          toast("That category already exists.");
+          return;
+        }
+        state.categories.push({ id: "cat-" + Date.now(), name, desc: document.getElementById("newCatDesc").value.trim() });
+        saveState();
+        e.target.reset();
+        renderAll();
+        toast(`Added category “${name}”.`);
+      });
+
+      // Volunteer Form
+      document.getElementById("volunteerForm").addEventListener("submit", e => {
+        e.preventDefault();
+        state.volunteers.unshift({
+          id: "vol-" + Date.now(),
+          name: document.getElementById("volName").value.trim(),
+          email: document.getElementById("volEmail").value.trim(),
+          role: document.getElementById("volRole").value,
+          link: document.getElementById("volLink").value.trim(),
+          note: document.getElementById("volNote").value.trim(),
+          date: new Date().toISOString().slice(0, 10)
+        });
+        saveState();
+        e.target.reset();
+        renderStudioManagers();
+        toast("Application received in Customize → Inbox!");
+      });
+
+      // Submission Form image preview
+      document.getElementById("subImageFile").addEventListener("change", async e => {
+        const data = await readImageFile(e.target);
+        state.subUploadDataUrl = data;
+        if (data) {
+          document.getElementById("subImagePreview").src = data;
+          document.getElementById("subImagePreviewWrap").classList.remove("hidden");
+        }
+      });
+      document.getElementById("submissionForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const url = document.getElementById("subImageUrl").value.trim();
+        state.submissions.unshift({
+          id: "sub-" + Date.now(),
+          author: document.getElementById("subAuthor").value.trim(),
+          email: document.getElementById("subEmail").value.trim(),
+          title: document.getElementById("subTitle").value.trim(),
+          category: document.getElementById("subCategory").value,
+          bio: document.getElementById("subBio").value.trim(),
+          body: document.getElementById("subBody").value.trim(),
+          image: state.subUploadDataUrl || url || "",
+          date: new Date().toISOString().slice(0, 10)
+        });
+        state.subUploadDataUrl = "";
+        document.getElementById("subImagePreviewWrap").classList.add("hidden");
+        saveState();
+        e.target.reset();
+        renderStudioManagers();
+        toast("Material submitted! Review it inside Customize → Inbox.");
+      });
+
+      // Export & Backup
+      document.getElementById("footerDownloadBtn").addEventListener("click", exportHtmlFile);
+      document.getElementById("studioDownloadHtmlBtn").addEventListener("click", exportHtmlFile);
+      document.getElementById("studioExportJsonBtn").addEventListener("click", () => {
+        downloadFile("penelope-backup.json", JSON.stringify(state, null, 2), "application/json");
+        toast("Backup JSON downloaded.");
+      });
+      document.getElementById("studioImportJsonInput").addEventListener("change", e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const p = JSON.parse(String(r.result));
+            if (p.works && p.categories && p.slides) {
+              state.site = { ...DEFAULT_SITE, ...(p.site || {}) };
+              state.slides = p.slides;
+              state.categories = p.categories;
+              state.works = p.works;
+              state.submissions = p.submissions || [];
+              state.volunteers = p.volunteers || [];
+              saveState();
+              renderAll();
+              toast("Backup imported successfully!");
+            }
+          } catch (err) { toast("Invalid JSON file."); }
+          e.target.value = "";
+        };
+        r.readAsText(file);
+      });
+      document.getElementById("resetDefaultsBtn").addEventListener("click", () => {
+        state.site = { ...DEFAULT_SITE };
+        state.slides = JSON.parse(JSON.stringify(DEFAULT_SLIDES));
+        state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+        state.works = JSON.parse(JSON.stringify(DEFAULT_WORKS));
+        state.bookmarks = [];
+        saveState();
+        renderAll();
+        toast("Defaults restored.");
+      });
+
+      // Monthly Theme add form
+      document.getElementById("monthlyThemeForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const t = {
+          id: "mt-" + Date.now(),
+          month: document.getElementById("mtMonthInput").value.trim(),
+          title: document.getElementById("mtTitleInput").value.trim(),
+          desc: document.getElementById("mtDescInput").value.trim()
+        };
+        state.monthlyThemes.unshift(t);
+        state.activeThemeId = t.id;
+        saveState();
+        e.target.reset();
+        renderMonthlyTheme();
+        toast(`Active monthly theme set to “${t.title}”!`);
+      });
+
+      // Book Club edit form
+      document.getElementById("bookClubEditForm").addEventListener("submit", e => {
+        e.preventDefault();
+        state.bookClub.title = document.getElementById("bceTitle").value.trim();
+        state.bookClub.author = document.getElementById("bceAuthor").value.trim();
+        state.bookClub.meeting = document.getElementById("bceMeeting").value.trim();
+        const url = document.getElementById("bceImgUrl").value.trim();
+        if (url) state.bookClub.cover = url;
+        state.bookClub.desc = document.getElementById("bceDesc").value.trim();
+        saveState();
+        renderBookClubPage();
+        toast("Book of the Month updated!");
+      });
+
+      // Book Club comment form
+      document.getElementById("bcCommentForm").addEventListener("submit", e => {
+        e.preventDefault();
+        state.bookClub.comments.unshift({
+          id: "c-" + Date.now(),
+          name: document.getElementById("bcCommentName").value.trim(),
+          tag: document.getElementById("bcCommentTag").value.trim(),
+          text: document.getElementById("bcCommentText").value.trim(),
+          date: new Date().toISOString().slice(0, 10)
+        });
+        saveState();
+        e.target.reset();
+        renderBookClubPage();
+        toast("Posted to the Book Club discussion!");
+      });
+
+      // Book Club join form
+      document.getElementById("bcJoinForm").addEventListener("submit", e => {
+        e.preventDefault();
+        state.bookClubMembers.unshift({
+          name: document.getElementById("bcJoinName").value.trim(),
+          email: document.getElementById("bcJoinEmail").value.trim(),
+          date: new Date().toISOString().slice(0, 10)
+        });
+        saveState();
+        e.target.reset();
+        renderBookClubPage();
+        toast("Welcome to the Penelope Book Club!");
+      });
+
+      // Add Custom Section
+      document.getElementById("addSectionForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const uploaded = await readImageFile(document.getElementById("secImgFileInput"));
+        const url = document.getElementById("secImgUrlInput").value.trim();
+        const newSec = {
+          id: "sec-" + Date.now(),
+          navLabel: document.getElementById("secNavInput").value.trim(),
+          eyebrow: document.getElementById("secEyebrowInput").value.trim(),
+          title: document.getElementById("secTitleInput").value.trim(),
+          body: document.getElementById("secBodyInput").value.trim(),
+          image: uploaded || url || ""
+        };
+        state.customSections.push(newSec);
+        saveState();
+        e.target.reset();
+        renderAll();
+        closeModal("studioModal");
+        navigate(newSec.id);
+        toast(`Created new section “${newSec.navLabel}”!`);
+      });
+
+      // Backdrop & Keyboard closing / navigation
+      ["readerModal", "lightboxModal", "bookmarksDrawer", "studioModal"].forEach(id => {
+        document.getElementById(id).addEventListener("click", e => { if (e.target.id === id) closeModal(id); });
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          ["readerModal", "lightboxModal", "bookmarksDrawer", "studioModal"].forEach(id => {
+            if (!document.getElementById(id).classList.contains("hidden")) closeModal(id);
+          });
+        } else if (!document.getElementById("lightboxModal").classList.contains("hidden")) {
+          if (e.key === "ArrowRight") { state.lightboxIndex = (state.lightboxIndex + 1) % state.slides.length; renderLightbox(); }
+          if (e.key === "ArrowLeft") { state.lightboxIndex = (state.lightboxIndex - 1 + state.slides.length) % state.slides.length; renderLightbox(); }
+        }
+      });
+    }
+
+    loadState();
+    initEvents();
+    renderAll();
+    restartHeroTimer();
+  </script>
+</body>
+</html>
