@@ -205,6 +205,7 @@ async function writeState(env, state) {
 function publicView(state) {
   if (!state) return null;
   return {
+    siteCopy: state.siteCopy || null,
     about: state.about || null,
     issues: Array.isArray(state.issues) ? state.issues.filter(i => i.status === "published") : [],
     articles: Array.isArray(state.articles) ? state.articles.filter(a => a.status === "published") : [],

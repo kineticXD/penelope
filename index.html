@@ -207,7 +207,7 @@
   <!-- Top Editorial Masthead Bar -->
   <div class="border-b border-ed text-[10px] uppercase tracking-[0.22em] text-taupe" style="background: var(--beige);">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-3">
-      <span class="truncate">Independent Digital Literary Magazine</span>
+      <span id="chromeTopTagline" class="truncate">Independent Digital Literary Magazine</span>
       <div class="flex items-center gap-4 shrink-0">
         <button type="button" id="themeToggleBtn" class="inline-flex items-center gap-1 transition-colors font-medium" aria-label="Switch color theme" title="Switch light/dark theme">
           <i data-lucide="sun" class="w-3 h-3" id="themeToggleIcon"></i>
@@ -227,8 +227,8 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="h-16 sm:h-20 flex items-center justify-between gap-4">
         <button type="button" data-nav="home" class="text-left focus:outline-none shrink-0">
-          <span class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#231F1D] block leading-none">Penelope</span>
-          <span class="text-[9px] uppercase tracking-[0.32em] text-burgundy font-medium mt-1 block">Voices &amp; Verses</span>
+          <span id="chromeBrandName" class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#231F1D] block leading-none">Penelope</span>
+          <span id="chromeBrandSubtitle" class="text-[9px] uppercase tracking-[0.32em] text-burgundy font-medium mt-1 block">Voices &amp; Verses</span>
         </button>
 
         <!-- Exact 9-Section Navigation -->
@@ -295,7 +295,7 @@
       </div>
     </div>
     <div class="border-t border-ed py-5 text-center text-[11px] text-taupe">
-      © 2026 Penelope — Independent Literary Journal. All rights reserved by respective authors.
+      <span id="chromeFooterText">© 2026 Penelope — Independent Literary Journal. All rights reserved by respective authors.</span>
     </div>
   </footer>
 
@@ -333,12 +333,13 @@
 
       <!-- Dashboard Workspace -->
       <div id="adminWorkspace" class="hidden flex-1 flex flex-col min-h-0">
-        <div class="flex gap-5 px-6 border-b border-ed text-[11px] uppercase tracking-[0.14em] font-medium overflow-x-auto no-scrollbar shrink-0" style="background: #F3EDE2;">
+        <div class="flex gap-5 px-6 border-b border-ed text-[11px] uppercase tracking-[0.14em] font-medium overflow-x-auto no-scrollbar shrink-0" style="background: var(--linen);">
           <button type="button" data-admin-tab="issues" class="admin-tab py-3.5 border-b-2 border-[#6B212A] text-burgundy whitespace-nowrap">Issues</button>
           <button type="button" data-admin-tab="articles" class="admin-tab py-3.5 border-b-2 border-transparent text-taupe whitespace-nowrap">Articles &amp; Drafts</button>
           <button type="button" data-admin-tab="submissions" class="admin-tab py-3.5 border-b-2 border-transparent text-taupe whitespace-nowrap">Submissions Inbox</button>
           <button type="button" data-admin-tab="volunteers" class="admin-tab py-3.5 border-b-2 border-transparent text-taupe whitespace-nowrap">Volunteers</button>
           <button type="button" data-admin-tab="about" class="admin-tab py-3.5 border-b-2 border-transparent text-taupe whitespace-nowrap">About &amp; Team</button>
+          <button type="button" data-admin-tab="copy" class="admin-tab py-3.5 border-b-2 border-transparent text-taupe whitespace-nowrap">Site Copy &amp; Links</button>
         </div>
 
         <div class="overflow-y-auto p-6 flex-1 space-y-6">
@@ -460,6 +461,109 @@
               <button type="submit" class="px-6 py-2 rounded-lg btn-burgundy text-xs uppercase tracking-[0.14em] font-semibold">Save About Page</button>
             </form>
           </div>
+          <!-- Tab: Site Copy & Links (edit every word across the site) -->
+          <div id="adminTab-copy" class="hidden">
+            <form id="siteCopyForm" class="ed-card rounded-xl p-5 space-y-5">
+              <div>
+                <h3 class="font-display text-xl font-semibold">Edit Every Word, Heading &amp; Link</h3>
+                <p class="text-xs text-taupe mt-1">Changes save live to Cloudflare KV and update instantly for all readers. Category articles are edited under <strong>Articles &amp; Drafts</strong>.</p>
+              </div>
+
+              <div class="space-y-3 border-t border-ed pt-4">
+                <h4 class="text-[11px] uppercase tracking-[0.18em] text-burgundy font-semibold">Brand &amp; Header / Footer</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input id="scBrandName" type="text" placeholder="Brand Name (e.g., Penelope)" class="px-3.5 py-2 rounded-lg text-sm" />
+                  <input id="scBrandSubtitle" type="text" placeholder="Brand Subtitle" class="px-3.5 py-2 rounded-lg text-sm" />
+                  <input id="scTopTagline" type="text" placeholder="Top Bar Tagline" class="px-3.5 py-2 rounded-lg text-sm" />
+                </div>
+                <input id="scFooterText" type="text" placeholder="Footer Copyright Text" class="w-full px-3.5 py-2 rounded-lg text-sm" />
+              </div>
+
+              <div class="space-y-3 border-t border-ed pt-4">
+                <h4 class="text-[11px] uppercase tracking-[0.18em] text-burgundy font-semibold">Issues Archive Page</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input id="scIssuesEyebrow" type="text" placeholder="Issues Eyebrow" class="px-3.5 py-2 rounded-lg text-sm" />
+                  <input id="scIssuesTitle" type="text" placeholder="Issues Heading" class="px-3.5 py-2 rounded-lg text-sm" />
+                </div>
+                <textarea id="scIssuesSubtitle" rows="2" placeholder="Issues Intro" class="w-full px-3.5 py-2 rounded-lg text-sm"></textarea>
+              </div>
+
+              <div class="space-y-3 border-t border-ed pt-4">
+                <h4 class="text-[11px] uppercase tracking-[0.18em] text-burgundy font-semibold">Category Pages (Poetry, Fiction, Non-fiction, Research Papers)</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input id="scPoetryEyebrow" type="text" placeholder="Poetry Eyebrow" class="px-3.5 py-2 rounded-lg text-sm" />
+                  <input id="scPoetryTitle" type="text" placeholder="Poetry Title" class="px-3.5 py-2 rounded-lg text-sm" />
+                  <input id="scPoetrySubtitle" type="text" placeholder="Poetry Description" class="px-3.5 py-2 rounded-lg text-sm" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input id="scFictionEyebrow" type="text" placeholder="Fiction Eyebrow" class="px-3.5 py-2 rounded-lg text-sm" />
+                  <input id="scFictionTitle" type="text" placeholder="Fiction Title" class="px-3.5 py-2 rounded-lg text-sm" />
+                  <input id="scFictionSubtitle" type="text" placeholder="Fiction Description" class="px-3.5 py-2 rounded-lg text-sm" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input id="scNonFictionEyebrow" type="text" placeholder="Non-fiction Eyebrow" class="px-3.5 py-2 rounded-lg text-sm" />
+                  <input id="scNonFictionTitle" type="text" placeholder="Non-fiction Title" class="px-3.5 py-2 rounded-lg text-sm" />
+                  <input id="scNonFictionSubtitle" type="text" placeholder="Non-fiction Description" class="px-3.5 py-2 rounded-lg text-sm" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input id="scResearchEyebrow" type="text" placeholder="Research Eyebrow" class="px-3.5 py-2 rounded-lg text-sm" />
+                  <input id="scResearchTitle" type="text" placeholder="Research Title" class="px-3.5 py-2 rounded-lg text-sm" />
+                  <input id="scResearchSubtitle" type="text" placeholder="Research Description" class="px-3.5 py-2 rounded-lg text-sm" />
+                </div>
+              </div>
+
+              <div class="space-y-3 border-t border-ed pt-4">
+                <h4 class="text-[11px] uppercase tracking-[0.18em] text-burgundy font-semibold">Book Club Page</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input id="scBookclubEyebrow" type="text" placeholder="Book Club Eyebrow" class="px-3.5 py-2 rounded-lg text-sm" />
+                  <input id="scBookclubTitle" type="text" placeholder="Book Club Title" class="px-3.5 py-2 rounded-lg text-sm" />
+                </div>
+                <textarea id="scBookclubSubtitle" rows="2" placeholder="Book Club Description" class="w-full px-3.5 py-2 rounded-lg text-sm"></textarea>
+              </div>
+
+              <div class="space-y-3 border-t border-ed pt-4">
+                <h4 class="text-[11px] uppercase tracking-[0.18em] text-burgundy font-semibold">Submissions Page (No Guidelines Side Box)</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input id="scSubEyebrow" type="text" placeholder="Submissions Eyebrow" class="px-3.5 py-2 rounded-lg text-sm" />
+                  <input id="scSubTitle" type="text" placeholder="Submissions Title" class="px-3.5 py-2 rounded-lg text-sm" />
+                  <input id="scSubButton" type="text" placeholder="Submit Button Label" class="px-3.5 py-2 rounded-lg text-sm" />
+                </div>
+                <textarea id="scSubSubtitle" rows="2" placeholder="Submissions Intro" class="w-full px-3.5 py-2 rounded-lg text-sm"></textarea>
+                <textarea id="scSubNote" rows="2" placeholder="Optional note above form (leave blank to hide)" class="w-full px-3.5 py-2 rounded-lg text-sm"></textarea>
+              </div>
+
+              <div class="space-y-3 border-t border-ed pt-4">
+                <h4 class="text-[11px] uppercase tracking-[0.18em] text-burgundy font-semibold">Volunteer Page (Linktree &amp; Roles)</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input id="scVolEyebrow" type="text" placeholder="Volunteer Eyebrow" class="px-3.5 py-2 rounded-lg text-sm" />
+                  <input id="scVolTitle" type="text" placeholder="Volunteer Title" class="px-3.5 py-2 rounded-lg text-sm" />
+                </div>
+                <textarea id="scVolSubtitle" rows="2" placeholder="Volunteer Intro" class="w-full px-3.5 py-2 rounded-lg text-sm"></textarea>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input id="scVolLtHeading" type="text" placeholder="Linktree Card Heading" class="px-3.5 py-2 rounded-lg text-sm" />
+                  <input id="scVolLtButton" type="text" placeholder="Linktree Button Label" class="px-3.5 py-2 rounded-lg text-sm" />
+                </div>
+                <input id="scVolLtUrl" type="url" placeholder="Linktree URL (https://linktr.ee/yourhandle)" class="w-full px-3.5 py-2 rounded-lg text-sm" />
+                <textarea id="scVolLtText" rows="2" placeholder="Linktree Card Description" class="w-full px-3.5 py-2 rounded-lg text-sm"></textarea>
+                <div>
+                  <label class="block text-[10px] uppercase tracking-[0.14em] text-taupe mb-1">Volunteer Roles (one per line: Role Title | Description — leave blank to hide)</label>
+                  <textarea id="scVolRoles" rows="4" class="w-full px-3.5 py-2 rounded-lg text-xs font-mono"></textarea>
+                </div>
+              </div>
+
+              <div class="space-y-3 border-t border-ed pt-4">
+                <h4 class="text-[11px] uppercase tracking-[0.18em] text-burgundy font-semibold">About Page Labels</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input id="scAboutEyebrow" type="text" placeholder="About Eyebrow" class="px-3.5 py-2 rounded-lg text-sm" />
+                  <input id="scAboutTitle" type="text" placeholder="About Title" class="px-3.5 py-2 rounded-lg text-sm" />
+                  <input id="scAboutContactLabel" type="text" placeholder="Contact Label" class="px-3.5 py-2 rounded-lg text-sm" />
+                  <input id="scAboutSubmitBtn" type="text" placeholder="About Submit Button" class="px-3.5 py-2 rounded-lg text-sm" />
+                </div>
+              </div>
+
+              <button type="submit" class="px-6 py-2.5 rounded-lg btn-burgundy text-xs uppercase tracking-[0.16em] font-semibold">Save All Site Copy</button>
+            </form>
+          </div>
         </div>
       </div>
     </div>
@@ -479,7 +583,55 @@
       gallery: "https://images.pexels.com/photos/17815854/pexels-photo-17815854/free-photo-of-a-woman-standing-in-an-art-gallery-and-looking-at-a-painting.jpeg?auto=compress&w=1260&h=750&dpr=1"
     };
 
+    const DEFAULT_SITE_COPY = {
+      topBarTagline: "Independent Digital Literary Magazine",
+      brandName: "Penelope",
+      brandSubtitle: "Voices & Verses",
+      footerText: "© 2026 Penelope — Independent Literary Journal. All rights reserved by respective authors.",
+      issuesEyebrow: "Archive",
+      issuesTitle: "Issues",
+      issuesSubtitle: "Every edition of Penelope, archived with complete tables of contents, editor’s notes, and PDF access.",
+      poetryEyebrow: "Department",
+      poetryTitle: "Poetry",
+      poetrySubtitle: "Lyric verse, free verse, and quiet sequences selected by our editorial desk.",
+      fictionEyebrow: "Department",
+      fictionTitle: "Fiction",
+      fictionSubtitle: "Short stories and imaginative scenes built with care and restraint.",
+      nonFictionEyebrow: "Department",
+      nonFictionTitle: "Non-fiction",
+      nonFictionSubtitle: "Essays, memoirs, profiles, and reflections from lived experience.",
+      researchEyebrow: "Academic Section",
+      researchTitle: "Research Papers",
+      researchSubtitle: "Original literary scholarship, critical analyses, and peer-read papers archived with abstracts, keywords, and PDF access.",
+      bookclubEyebrow: "Reading Circle",
+      bookclubTitle: "Book Club",
+      bookclubSubtitle: "Monthly reads, community reflections, and literary recommendations from our editorial desk.",
+      submissionsEyebrow: "Open Call",
+      submissionsTitle: "Submissions",
+      submissionsSubtitle: "All submissions are reviewed privately by the editorial team and never appear publicly unless selected and published.",
+      submissionsNote: "",
+      submissionsButton: "Submit to Editorial Team",
+      volunteerEyebrow: "Join the Masthead",
+      volunteerTitle: "Volunteer",
+      volunteerSubtitle: "Penelope is powered by curious readers, editors, researchers, and designers who love independent literature.",
+      volunteerLinktreeHeading: "Apply via Our Linktree",
+      volunteerLinktreeText: "All volunteer applications and open editorial links live on our Linktree.",
+      volunteerLinktreeUrl: "https://linktr.ee/",
+      volunteerLinktreeButton: "Open Volunteer Linktree ↗",
+      volunteerRoles: [
+        { title: "Poetry & Fiction Reader", desc: "Read incoming manuscripts and share thoughtful editorial notes." },
+        { title: "Research Editor", desc: "Review abstracts, structure, and citations for academic submissions." },
+        { title: "Copy Editor & Proofreader", desc: "Polish rhythm, grammar, and consistency prior to issue launch." },
+        { title: "Visual & Issue Designer", desc: "Curate cover imagery, typography, and downloadable PDF layouts." }
+      ],
+      aboutEyebrow: "The Magazine",
+      aboutTitle: "About Penelope",
+      aboutContactLabel: "Editorial Correspondence",
+      aboutSubmitButton: "Submit Work"
+    };
+
     const DEFAULT_STATE = {
+      siteCopy: DEFAULT_SITE_COPY,
       about: {
         philosophy: "Penelope takes its name from the quiet discipline of the loom: to write, unpick, revise, and honor sentences that refuse to be hurried.",
         vision: "To build an independent digital journal with the poise of a print anthology—bringing emerging poets, fiction writers, essayists, and scholars onto shared archival pages.",
@@ -670,6 +822,22 @@
       });
     }
 
+    function getCopy() {
+      return { ...DEFAULT_SITE_COPY, ...(publicData.siteCopy || {}) };
+    }
+
+    function applyChromeCopy() {
+      const c = getCopy();
+      const top = document.getElementById("chromeTopTagline");
+      const bn = document.getElementById("chromeBrandName");
+      const bs = document.getElementById("chromeBrandSubtitle");
+      const ft = document.getElementById("chromeFooterText");
+      if (top) top.textContent = c.topBarTagline;
+      if (bn) bn.textContent = c.brandName;
+      if (bs) bs.textContent = c.brandSubtitle;
+      if (ft) ft.textContent = c.footerText;
+    }
+
     async function loadPublicData() {
       // Load local fallback first
       try {
@@ -688,6 +856,7 @@
           cloudLive = true;
           if (json.data && Array.isArray(json.data.issues) && json.data.issues.length) {
             publicData = {
+              siteCopy: { ...DEFAULT_SITE_COPY, ...(json.data.siteCopy || {}) },
               about: json.data.about || DEFAULT_STATE.about,
               issues: json.data.issues,
               articles: json.data.articles || [],
@@ -695,6 +864,7 @@
               submissions: [],
               volunteers: []
             };
+            applyChromeCopy();
           }
           renderRoute();
         }
@@ -720,6 +890,7 @@
       try { localStorage.setItem(LOCAL_KEY, JSON.stringify(adminData)); } catch {}
       publicData = {
         ...publicData,
+        siteCopy: adminData.siteCopy || DEFAULT_SITE_COPY,
         about: adminData.about,
         issues: (adminData.issues || []).filter(i => i.status === "published"),
         articles: (adminData.articles || []).filter(a => a.status === "published"),
@@ -957,12 +1128,12 @@
         </div>`;
     }
 
-    function renderCategoryPage(cat, heading, subtitle) {
+    function renderCategoryPage(cat, heading, subtitle, eyebrow = "Department") {
       const items = publicData.articles.filter(a => a.category === cat);
       return `
         <div class="page-enter max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-12">
           <div class="max-w-2xl space-y-3 border-b border-ed pb-8">
-            <p class="text-[10px] uppercase tracking-[0.26em] text-burgundy font-semibold">Department</p>
+            <p class="text-[10px] uppercase tracking-[0.26em] text-burgundy font-semibold">${esc(eyebrow)}</p>
             <h1 class="font-display text-5xl font-semibold">${esc(heading)}</h1>
             <p class="font-serif-ed text-xl text-taupe">${esc(subtitle)}</p>
           </div>
@@ -977,9 +1148,9 @@
       return `
         <div class="page-enter max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-12">
           <div class="max-w-2xl space-y-3 border-b border-ed pb-8">
-            <p class="text-[10px] uppercase tracking-[0.26em] text-burgundy font-semibold">Academic Section</p>
-            <h1 class="font-display text-5xl font-semibold">Research Papers</h1>
-            <p class="font-serif-ed text-xl text-taupe">Original literary scholarship, critical analyses, and peer-read papers archived with abstracts, keywords, and PDF access.</p>
+            <p class="text-[10px] uppercase tracking-[0.26em] text-burgundy font-semibold">${esc(getCopy().researchEyebrow)}</p>
+            <h1 class="font-display text-5xl font-semibold">${esc(getCopy().researchTitle)}</h1>
+            <p class="font-serif-ed text-xl text-taupe">${esc(getCopy().researchSubtitle)}</p>
           </div>
           <div class="space-y-6">
             ${papers.map(p => `
@@ -1105,100 +1276,76 @@
     }
 
     function renderSubmissions() {
+      const c = getCopy();
       return `
-        <div class="page-enter max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-12">
-          <div class="max-w-2xl space-y-3 border-b border-ed pb-8">
-            <p class="text-[10px] uppercase tracking-[0.26em] text-burgundy font-semibold">Open Call</p>
-            <h1 class="font-display text-5xl font-semibold">Submissions</h1>
-            <p class="font-serif-ed text-xl text-taupe">All submissions are reviewed privately by the editorial team and never appear publicly unless selected and published.</p>
+        <div class="page-enter max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-10">
+          <div class="space-y-3 border-b border-ed pb-8">
+            <p class="text-[10px] uppercase tracking-[0.26em] text-burgundy font-semibold">${esc(c.submissionsEyebrow)}</p>
+            <h1 class="font-display text-5xl font-semibold">${esc(c.submissionsTitle)}</h1>
+            <p class="font-serif-ed text-xl text-taupe">${esc(c.submissionsSubtitle)}</p>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
-            <aside class="md:col-span-4 space-y-4">
-              <div class="ed-card rounded-xl p-6 space-y-3 text-xs text-taupe leading-relaxed">
-                <h2 class="font-display text-2xl font-semibold text-[#231F1D]">Guidelines</h2>
-                <p><strong class="text-[#231F1D]">Poetry:</strong> Up to 5 poems per submission.</p>
-                <p><strong class="text-[#231F1D]">Fiction:</strong> 500–4,000 words.</p>
-                <p><strong class="text-[#231F1D]">Non-fiction:</strong> Essays, memoirs, reporting (up to 4,000 words).</p>
-                <p><strong class="text-[#231F1D]">Research papers:</strong> Include abstract &amp; citations.</p>
-                <p><strong class="text-[#231F1D]">Book reviews:</strong> 600–1,500 words.</p>
-                <p class="pt-2 border-t border-ed">Manuscript attachments accepted: PDF, DOCX, or TXT (max 5 MB).</p>
-              </div>
-            </aside>
-            <form id="publicSubForm" class="md:col-span-8 ed-card rounded-xl p-7 sm:p-9 space-y-4">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-[11px] uppercase tracking-[0.12em] text-taupe mb-1">Author Name *</label>
-                  <input id="psAuthor" required type="text" class="w-full px-3.5 py-2.5 rounded-lg text-sm" />
-                </div>
-                <div>
-                  <label class="block text-[11px] uppercase tracking-[0.12em] text-taupe mb-1">Email *</label>
-                  <input id="psEmail" required type="email" class="w-full px-3.5 py-2.5 rounded-lg text-sm" />
-                </div>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-[11px] uppercase tracking-[0.12em] text-taupe mb-1">Category *</label>
-                  <select id="psCategory" required class="w-full px-3.5 py-2.5 rounded-lg text-sm">
-                    <option value="poetry">Poetry</option>
-                    <option value="fiction">Fiction</option>
-                    <option value="non-fiction">Non-fiction</option>
-                    <option value="research">Research papers</option>
-                    <option value="book-review">Book reviews</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-[11px] uppercase tracking-[0.12em] text-taupe mb-1">Title *</label>
-                  <input id="psTitle" required type="text" class="w-full px-3.5 py-2.5 rounded-lg text-sm" />
-                </div>
+          ${c.submissionsNote && c.submissionsNote.trim() ? `<div class="ed-card rounded-xl p-6 text-sm text-taupe leading-relaxed whitespace-pre-line">${esc(c.submissionsNote)}</div>` : ""}
+          <form id="publicSubForm" class="ed-card rounded-xl p-7 sm:p-9 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[11px] uppercase tracking-[0.12em] text-taupe mb-1">Author Name *</label>
+                <input id="psAuthor" required type="text" class="w-full px-3.5 py-2.5 rounded-lg text-sm" />
               </div>
               <div>
-                <label class="block text-[11px] uppercase tracking-[0.12em] text-taupe mb-1">Short Description *</label>
-                <textarea id="psDesc" required rows="3" placeholder="Brief summary, bio, or note to editors..." class="w-full px-3.5 py-2.5 rounded-lg text-sm"></textarea>
+                <label class="block text-[11px] uppercase tracking-[0.12em] text-taupe mb-1">Email *</label>
+                <input id="psEmail" required type="email" class="w-full px-3.5 py-2.5 rounded-lg text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[11px] uppercase tracking-[0.12em] text-taupe mb-1">Category *</label>
+                <select id="psCategory" required class="w-full px-3.5 py-2.5 rounded-lg text-sm">
+                  <option value="poetry">Poetry</option>
+                  <option value="fiction">Fiction</option>
+                  <option value="non-fiction">Non-fiction</option>
+                  <option value="research">Research papers</option>
+                  <option value="book-review">Book reviews</option>
+                </select>
               </div>
               <div>
-                <label class="block text-[11px] uppercase tracking-[0.12em] text-taupe mb-1">Manuscript Attachment (PDF, DOCX, TXT — max 5 MB)</label>
-                <input id="psFile" type="file" accept=".pdf,.doc,.docx,.txt,application/pdf,text/plain" class="w-full text-xs px-3 py-2 rounded-lg" />
+                <label class="block text-[11px] uppercase tracking-[0.12em] text-taupe mb-1">Title *</label>
+                <input id="psTitle" required type="text" class="w-full px-3.5 py-2.5 rounded-lg text-sm" />
               </div>
-              <button type="submit" id="psSubmitBtn" class="px-7 py-3 rounded-lg btn-burgundy text-xs uppercase tracking-[0.16em] font-semibold">Submit to Editorial Team</button>
-              <p id="psFeedback" class="hidden text-xs font-medium text-[#2D5A36]"></p>
-            </form>
-          </div>
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-[0.12em] text-taupe mb-1">Short Description *</label>
+              <textarea id="psDesc" required rows="3" placeholder="Brief summary, bio, or note to editors..." class="w-full px-3.5 py-2.5 rounded-lg text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-[0.12em] text-taupe mb-1">Manuscript Attachment (PDF, DOCX, TXT — max 5 MB)</label>
+              <input id="psFile" type="file" accept=".pdf,.doc,.docx,.txt,application/pdf,text/plain" class="w-full text-xs px-3 py-2 rounded-lg" />
+            </div>
+            <button type="submit" id="psSubmitBtn" class="px-7 py-3 rounded-lg btn-burgundy text-xs uppercase tracking-[0.16em] font-semibold">${esc(c.submissionsButton)}</button>
+            <p id="psFeedback" class="hidden text-xs font-medium text-[#2D5A36]"></p>
+          </form>
         </div>`;
     }
 
     function renderVolunteer() {
-      const roles = [
-        { title: "Poetry & Fiction Reader", desc: "Read incoming manuscripts and share thoughtful editorial notes." },
-        { title: "Research Editor", desc: "Review abstracts, structure, and citations for academic submissions." },
-        { title: "Copy Editor & Proofreader", desc: "Polish rhythm, grammar, and consistency prior to issue launch." },
-        { title: "Visual & Issue Designer", desc: "Curate cover imagery, typography, and downloadable PDF layouts." }
-      ];
+      const c = getCopy();
+      const roles = Array.isArray(c.volunteerRoles) ? c.volunteerRoles : [];
+      const ltUrl = (c.volunteerLinktreeUrl || "").trim();
       return `
         <div class="page-enter max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-12">
           <div class="max-w-2xl space-y-3 border-b border-ed pb-8">
-            <p class="text-[10px] uppercase tracking-[0.26em] text-burgundy font-semibold">Join the Masthead</p>
-            <h1 class="font-display text-5xl font-semibold">Volunteer</h1>
-            <p class="font-serif-ed text-xl text-taupe">Penelope is powered by curious readers, editors, researchers, and designers who love independent literature.</p>
+            <p class="text-[10px] uppercase tracking-[0.26em] text-burgundy font-semibold">${esc(c.volunteerEyebrow)}</p>
+            <h1 class="font-display text-5xl font-semibold">${esc(c.volunteerTitle)}</h1>
+            <p class="font-serif-ed text-xl text-taupe">${esc(c.volunteerSubtitle)}</p>
           </div>
+          ${roles.length ? `
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
             ${roles.map(r => `<div class="ed-card rounded-xl p-6 space-y-1.5"><h3 class="font-display text-2xl font-semibold">${esc(r.title)}</h3><p class="text-xs text-taupe leading-relaxed">${esc(r.desc)}</p></div>`).join("")}
-          </div>
-          <form id="publicVolForm" class="ed-card rounded-xl p-7 sm:p-9 space-y-4">
-            <h2 class="font-display text-3xl font-semibold mb-1">Volunteer Application</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <input id="pvName" required type="text" placeholder="Full Name *" class="px-3.5 py-2.5 rounded-lg text-sm" />
-              <input id="pvEmail" required type="email" placeholder="Email *" class="px-3.5 py-2.5 rounded-lg text-sm" />
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <select id="pvRole" required class="px-3.5 py-2.5 rounded-lg text-sm">
-                ${roles.map(r => `<option value="${esc(r.title)}">${esc(r.title)}</option>`).join("")}
-              </select>
-              <input id="pvPortfolio" type="url" placeholder="Portfolio / Writing link (optional)" class="px-3.5 py-2.5 rounded-lg text-sm" />
-            </div>
-            <textarea id="pvNote" required rows="4" placeholder="Why would you like to join Penelope? *" class="w-full px-3.5 py-2.5 rounded-lg text-sm"></textarea>
-            <button type="submit" class="px-7 py-3 rounded-lg btn-burgundy text-xs uppercase tracking-[0.16em] font-semibold">Send Application</button>
-            <p id="pvFeedback" class="hidden text-xs font-medium text-[#2D5A36]"></p>
-          </form>
+          </div>` : ""}
+          <section class="ed-card rounded-xl p-8 sm:p-12 text-center space-y-4">
+            <h2 class="font-display text-3xl font-semibold">${esc(c.volunteerLinktreeHeading)}</h2>
+            <p class="text-sm text-taupe max-w-xl mx-auto leading-relaxed">${esc(c.volunteerLinktreeText)}</p>
+            ${ltUrl ? `<div class="pt-2"><a href="${esc(ltUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg btn-burgundy text-xs uppercase tracking-[0.16em] font-semibold">${esc(c.volunteerLinktreeButton)}</a></div>` : `<p class="text-xs text-burgundy">Add your Linktree URL under Editorial Admin → Site Copy &amp; Links.</p>`}
+          </section>
         </div>`;
     }
 
@@ -1231,7 +1378,7 @@
               <div class="text-[10px] uppercase tracking-[0.2em] text-burgundy font-semibold">Editorial Contact</div>
               <div class="font-display text-xl font-semibold">${esc(ab.email)}</div>
             </div>
-            <button type="button" data-nav="submissions" class="px-5 py-2.5 rounded-lg btn-burgundy text-xs uppercase tracking-[0.14em] font-semibold">Submit Work</button>
+            <button type="button" data-nav="submissions" class="px-5 py-2.5 rounded-lg btn-burgundy text-xs uppercase tracking-[0.14em] font-semibold">${esc(getCopy().aboutSubmitButton)}</button>
           </section>
         </div>`;
     }
@@ -1244,9 +1391,9 @@
       else if (view === "issue") main.innerHTML = renderIssueDetail(id);
       else if (view === "article") main.innerHTML = renderArticleDetail(id);
       else if (view === "preview") main.innerHTML = renderArticleDetail(id);
-      else if (view === "poetry") main.innerHTML = renderCategoryPage("poetry", "Poetry", "Lyric verse, free verse, and quiet sequences selected by our editorial desk.");
-      else if (view === "fiction") main.innerHTML = renderCategoryPage("fiction", "Fiction", "Short stories and imaginative scenes built with care and restraint.");
-      else if (view === "non-fiction") main.innerHTML = renderCategoryPage("non-fiction", "Non-fiction", "Essays, memoirs, profiles, and reflections from lived experience.");
+      else if (view === "poetry") { const c = getCopy(); main.innerHTML = renderCategoryPage("poetry", c.poetryTitle, c.poetrySubtitle, c.poetryEyebrow); }
+      else if (view === "fiction") { const c = getCopy(); main.innerHTML = renderCategoryPage("fiction", c.fictionTitle, c.fictionSubtitle, c.fictionEyebrow); }
+      else if (view === "non-fiction") { const c = getCopy(); main.innerHTML = renderCategoryPage("non-fiction", c.nonFictionTitle, c.nonFictionSubtitle, c.nonFictionEyebrow); }
       else if (view === "research") main.innerHTML = renderResearchPage();
       else if (view === "bookclub") main.innerHTML = renderBookClub();
       else if (view === "submissions") main.innerHTML = renderSubmissions();
@@ -1307,32 +1454,6 @@
           fb.classList.remove("hidden");
           toast("Submission received privately!");
           btn.disabled = false;
-        };
-      }
-
-      const volForm = document.getElementById("publicVolForm");
-      if (volForm) {
-        volForm.onsubmit = async e => {
-          e.preventDefault();
-          const payload = {
-            name: document.getElementById("pvName").value.trim(),
-            email: document.getElementById("pvEmail").value.trim(),
-            role: document.getElementById("pvRole").value,
-            portfolio: document.getElementById("pvPortfolio").value.trim(),
-            note: document.getElementById("pvNote").value.trim()
-          };
-          if (cloudLive) {
-            await fetch("/api/public/volunteer", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload)
-            });
-          }
-          volForm.reset();
-          const fb = document.getElementById("pvFeedback");
-          fb.textContent = "Application received! Our editorial team will reach out soon.";
-          fb.classList.remove("hidden");
-          toast("Volunteer application sent!");
         };
       }
 
@@ -1523,6 +1644,49 @@
       document.getElementById("edMission").value = ab.mission || "";
       document.getElementById("edEmail").value = ab.email || "";
       document.getElementById("edTeam").value = (ab.team || []).map(m => `${m.name} | ${m.role} | ${m.bio}`).join("\n");
+
+      // Populate Site Copy & Links tab
+      const sc = { ...DEFAULT_SITE_COPY, ...(adminData.siteCopy || {}) };
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
+      setV("scBrandName", sc.brandName);
+      setV("scBrandSubtitle", sc.brandSubtitle);
+      setV("scTopTagline", sc.topBarTagline);
+      setV("scFooterText", sc.footerText);
+      setV("scIssuesEyebrow", sc.issuesEyebrow);
+      setV("scIssuesTitle", sc.issuesTitle);
+      setV("scIssuesSubtitle", sc.issuesSubtitle);
+      setV("scPoetryEyebrow", sc.poetryEyebrow);
+      setV("scPoetryTitle", sc.poetryTitle);
+      setV("scPoetrySubtitle", sc.poetrySubtitle);
+      setV("scFictionEyebrow", sc.fictionEyebrow);
+      setV("scFictionTitle", sc.fictionTitle);
+      setV("scFictionSubtitle", sc.fictionSubtitle);
+      setV("scNonFictionEyebrow", sc.nonFictionEyebrow);
+      setV("scNonFictionTitle", sc.nonFictionTitle);
+      setV("scNonFictionSubtitle", sc.nonFictionSubtitle);
+      setV("scResearchEyebrow", sc.researchEyebrow);
+      setV("scResearchTitle", sc.researchTitle);
+      setV("scResearchSubtitle", sc.researchSubtitle);
+      setV("scBookclubEyebrow", sc.bookclubEyebrow);
+      setV("scBookclubTitle", sc.bookclubTitle);
+      setV("scBookclubSubtitle", sc.bookclubSubtitle);
+      setV("scSubEyebrow", sc.submissionsEyebrow);
+      setV("scSubTitle", sc.submissionsTitle);
+      setV("scSubButton", sc.submissionsButton);
+      setV("scSubSubtitle", sc.submissionsSubtitle);
+      setV("scSubNote", sc.submissionsNote);
+      setV("scVolEyebrow", sc.volunteerEyebrow);
+      setV("scVolTitle", sc.volunteerTitle);
+      setV("scVolSubtitle", sc.volunteerSubtitle);
+      setV("scVolLtHeading", sc.volunteerLinktreeHeading);
+      setV("scVolLtButton", sc.volunteerLinktreeButton);
+      setV("scVolLtUrl", sc.volunteerLinktreeUrl);
+      setV("scVolLtText", sc.volunteerLinktreeText);
+      setV("scVolRoles", (Array.isArray(sc.volunteerRoles) ? sc.volunteerRoles : []).map(r => `${r.title} | ${r.desc}`).join("\n"));
+      setV("scAboutEyebrow", sc.aboutEyebrow);
+      setV("scAboutTitle", sc.aboutTitle);
+      setV("scAboutContactLabel", sc.aboutContactLabel);
+      setV("scAboutSubmitBtn", sc.aboutSubmitButton);
     }
 
     function openAdmin() {
@@ -1591,10 +1755,10 @@
         btn.onclick = () => {
           document.querySelectorAll(".admin-tab").forEach(b => {
             const act = b === btn;
-            b.style.borderColor = act ? "#6B212A" : "transparent";
-            b.style.color = act ? "#6B212A" : "#665B51";
+            b.style.borderColor = act ? "var(--burgundy)" : "transparent";
+            b.style.color = act ? "var(--burgundy)" : "var(--taupe)";
           });
-          ["issues", "articles", "submissions", "volunteers", "about"].forEach(t => {
+          ["issues", "articles", "submissions", "volunteers", "about", "copy"].forEach(t => {
             document.getElementById("adminTab-" + t).classList.toggle("hidden", t !== btn.dataset.adminTab);
           });
         };
@@ -1705,6 +1869,59 @@
         toast("About & Team updated live!");
       };
 
+      document.getElementById("siteCopyForm").onsubmit = async e => {
+        e.preventDefault();
+        const gv = id => (document.getElementById(id)?.value || "").trim();
+        adminData.siteCopy = {
+          brandName: gv("scBrandName") || DEFAULT_SITE_COPY.brandName,
+          brandSubtitle: gv("scBrandSubtitle"),
+          topBarTagline: gv("scTopTagline"),
+          footerText: gv("scFooterText"),
+          issuesEyebrow: gv("scIssuesEyebrow"),
+          issuesTitle: gv("scIssuesTitle") || DEFAULT_SITE_COPY.issuesTitle,
+          issuesSubtitle: gv("scIssuesSubtitle"),
+          poetryEyebrow: gv("scPoetryEyebrow"),
+          poetryTitle: gv("scPoetryTitle") || DEFAULT_SITE_COPY.poetryTitle,
+          poetrySubtitle: gv("scPoetrySubtitle"),
+          fictionEyebrow: gv("scFictionEyebrow"),
+          fictionTitle: gv("scFictionTitle") || DEFAULT_SITE_COPY.fictionTitle,
+          fictionSubtitle: gv("scFictionSubtitle"),
+          nonFictionEyebrow: gv("scNonFictionEyebrow"),
+          nonFictionTitle: gv("scNonFictionTitle") || DEFAULT_SITE_COPY.nonFictionTitle,
+          nonFictionSubtitle: gv("scNonFictionSubtitle"),
+          researchEyebrow: gv("scResearchEyebrow"),
+          researchTitle: gv("scResearchTitle") || DEFAULT_SITE_COPY.researchTitle,
+          researchSubtitle: gv("scResearchSubtitle"),
+          bookclubEyebrow: gv("scBookclubEyebrow"),
+          bookclubTitle: gv("scBookclubTitle") || DEFAULT_SITE_COPY.bookclubTitle,
+          bookclubSubtitle: gv("scBookclubSubtitle"),
+          submissionsEyebrow: gv("scSubEyebrow"),
+          submissionsTitle: gv("scSubTitle") || DEFAULT_SITE_COPY.submissionsTitle,
+          submissionsButton: gv("scSubButton") || DEFAULT_SITE_COPY.submissionsButton,
+          submissionsSubtitle: gv("scSubSubtitle"),
+          submissionsNote: gv("scSubNote"),
+          volunteerEyebrow: gv("scVolEyebrow"),
+          volunteerTitle: gv("scVolTitle") || DEFAULT_SITE_COPY.volunteerTitle,
+          volunteerSubtitle: gv("scVolSubtitle"),
+          volunteerLinktreeHeading: gv("scVolLtHeading"),
+          volunteerLinktreeButton: gv("scVolLtButton") || DEFAULT_SITE_COPY.volunteerLinktreeButton,
+          volunteerLinktreeUrl: gv("scVolLtUrl"),
+          volunteerLinktreeText: gv("scVolLtText"),
+          volunteerRoles: gv("scVolRoles").split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+            const [title, desc] = l.split("|").map(x => (x || "").trim());
+            return { title: title || "Role", desc: desc || "" };
+          }),
+          aboutEyebrow: gv("scAboutEyebrow"),
+          aboutTitle: gv("scAboutTitle") || DEFAULT_SITE_COPY.aboutTitle,
+          aboutContactLabel: gv("scAboutContactLabel"),
+          aboutSubmitButton: gv("scAboutSubmitBtn") || DEFAULT_SITE_COPY.aboutSubmitButton
+        };
+        await saveAdminData();
+        applyChromeCopy();
+        toast("All site copy & links updated live!");
+      };
+
+      applyChromeCopy();
       renderRoute();
       loadPublicData();
     }
