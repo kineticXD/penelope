@@ -420,6 +420,57 @@ export default {
       }
     }
 
+    // Public Article Like (synced live to KV)
+    if (path === "/api/public/article-like" && request.method === "POST") {
+      if (!env.PENELOPE_KV) return json({ ok: false, error: "KV binding missing." }, 503);
+      try {
+        const p = await request.json();
+        const articleId = String(p.articleId || "").trim();
+        const action = p.action === "unlike" ? "unlike" : "like";
+        if (!articleId) return json({ ok: false, error: "Missing articleId." }, 400);
+        const current = (await readState(env)) || {};
+        current.articles = Array.isArray(current.articles) ? current.articles : [];
+        const art = current.articles.find(a => a.id === articleId);
+        if (!art) return json({ ok: false, error: "Article not found." }, 404);
+        const prev = Number.isFinite(Number(art.likes)) ? Number(art.likes) : 0;
+        art.likes = Math.max(0, prev + (action === "unlike" ? -1 : 1));
+        await writeState(env, current);
+        return json({ ok: true, likes: art.likes });
+      } catch {
+        return json({ ok: false, error: "Could not update like." }, 400);
+      }
+    }
+
+    // Public Article Comment (synced live to KV)
+    if (path === "/api/public/article-comment" && request.method === "POST") {
+      if (!env.PENELOPE_KV) return json({ ok: false, error: "KV binding missing." }, 503);
+      try {
+        const p = await request.json();
+        const articleId = String(p.articleId || "").trim();
+        const name = String(p.name || "").trim().slice(0, 80);
+        const text = String(p.text || "").trim().slice(0, 1500);
+        if (!articleId || !name || !text) {
+          return json({ ok: false, error: "Name and comment are required." }, 400);
+        }
+        const current = (await readState(env)) || {};
+        current.articles = Array.isArray(current.articles) ? current.articles : [];
+        const art = current.articles.find(a => a.id === articleId);
+        if (!art) return json({ ok: false, error: "Article not found." }, 404);
+        art.comments = Array.isArray(art.comments) ? art.comments : [];
+        const comment = {
+          id: "ac-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          name,
+          text,
+          date: new Date().toISOString().slice(0, 10)
+        };
+        art.comments.unshift(comment);
+        await writeState(env, current);
+        return json({ ok: true, comment, comments: art.comments });
+      } catch {
+        return json({ ok: false, error: "Could not post comment." }, 400);
+      }
+    }
+
     return env.ASSETS.fetch(request);
   }
 };

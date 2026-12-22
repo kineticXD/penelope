@@ -997,8 +997,47 @@
       }
     }
 
-    function navigate(view, id = null) {
+    const LIKED_KEY = "penelope_liked_articles";
+    function getLikedSet() {
+      try { return new Set(JSON.parse(localStorage.getItem(LIKED_KEY) || "[]")); } catch { return new Set(); }
+    }
+    function saveLikedSet(set) {
+      try { localStorage.setItem(LIKED_KEY, JSON.stringify([...set])); } catch {}
+    }
+    function getShareUrl(articleId) {
+      const base = window.location.href.split("#")[0].split("?")[0];
+      return base + "#article/" + encodeURIComponent(articleId);
+    }
+    function parseUrlRoute() {
+      const params = new URLSearchParams(window.location.search);
+      const qArt = params.get("article");
+      if (qArt) return { view: "article", id: qArt };
+      const qIss = params.get("issue");
+      if (qIss) return { view: "issue", id: qIss };
+      const hash = (window.location.hash || "").replace(/^#/, "");
+      if (!hash) return null;
+      const parts = hash.split("/");
+      const v = parts[0];
+      const id = parts.slice(1).join("/") ? decodeURIComponent(parts.slice(1).join("/")) : null;
+      if (v === "article" && id) return { view: "article", id };
+      if (v === "issue" && id) return { view: "issue", id };
+      const valid = ["home", "issues", "about", "poetry", "fiction", "non-fiction", "research", "bookclub", "volunteer", "submissions"];
+      if (valid.includes(v)) return { view: v, id: null };
+      return null;
+    }
+
+    function navigate(view, id = null, skipHash = false) {
       currentRoute = { view, id };
+      if (!skipHash && view !== "preview") {
+        const nextHash = (view === "article" || view === "issue") && id
+          ? "#" + view + "/" + encodeURIComponent(id)
+          : (view === "home" ? "" : "#" + view);
+        if (nextHash) {
+          history.replaceState(null, "", nextHash);
+        } else {
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+        }
+      }
       document.getElementById("mobileMenuPanel").classList.add("hidden");
       document.querySelectorAll("[data-nav]").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.nav === view);
@@ -1373,6 +1412,56 @@
             ${paras.map((p, i) => `<p class="${i === 0 ? "drop-cap" : ""} mb-6 whitespace-pre-line">${esc(p)}</p>`).join("")}
           </div>
           ${a.keywords ? `<div class="pt-6 border-t border-ed text-xs text-taupe"><strong>Keywords:</strong> ${esc(a.keywords)}</div>` : ""}
+
+          ${a.status !== "draft" && a.id !== "preview" ? (() => {
+            const liked = getLikedSet().has(a.id);
+            const likeCount = Number.isFinite(Number(a.likes)) ? Number(a.likes) : 0;
+            const comments = Array.isArray(a.comments) ? a.comments : [];
+            return `
+              <section class="pt-8 border-t border-ed space-y-6">
+                <div class="flex flex-wrap items-center gap-3">
+                  <button type="button" id="artLikeBtn" data-art-id="${esc(a.id)}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-ed text-xs uppercase tracking-[0.14em] font-semibold transition-all ${liked ? "btn-burgundy border-[#6B212A]" : "hover:border-[#6B212A] hover:text-[#6B212A]"}">
+                    <i data-lucide="heart" class="w-4 h-4 ${liked ? "fill-current" : ""}"></i>
+                    <span>${liked ? "Liked" : "Like"}</span>
+                    <span id="artLikeCount" class="opacity-85">(${likeCount})</span>
+                  </button>
+                  <button type="button" id="artShareBtn" data-art-id="${esc(a.id)}" data-art-title="${esc(a.title)}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-ed text-xs uppercase tracking-[0.14em] font-semibold hover:border-[#6B212A] hover:text-[#6B212A] transition-all">
+                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                    <span>Share Article</span>
+                  </button>
+                  <a href="#artCommentsSection" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-ed text-xs uppercase tracking-[0.14em] font-semibold text-taupe hover:border-[#6B212A] hover:text-[#6B212A] transition-all">
+                    <i data-lucide="message-square" class="w-4 h-4"></i>
+                    <span>Comments (${comments.length})</span>
+                  </a>
+                </div>
+                <p class="text-[11px] text-taupe">Shareable link: <span class="font-mono text-[#231F1D] break-all">${esc(getShareUrl(a.id))}</span></p>
+              </section>
+
+              <section id="artCommentsSection" class="pt-8 border-t border-ed space-y-6">
+                <div>
+                  <p class="text-[10px] uppercase tracking-[0.24em] text-burgundy font-semibold">Reader Notes</p>
+                  <h2 class="font-display text-3xl font-semibold mt-1">Comments (${comments.length})</h2>
+                </div>
+                <form id="artCommentForm" data-art-id="${esc(a.id)}" class="ed-card rounded-xl p-5 sm:p-6 space-y-3">
+                  <input id="acName" required type="text" maxlength="80" placeholder="Your name *" class="w-full px-3.5 py-2.5 rounded-lg text-sm" />
+                  <textarea id="acText" required rows="3" maxlength="1500" placeholder="Share a thought, line you loved, or reflection... *" class="w-full px-3.5 py-2.5 rounded-lg text-sm"></textarea>
+                  <button type="submit" id="acSubmitBtn" class="px-6 py-2.5 rounded-lg btn-burgundy text-xs uppercase tracking-[0.16em] font-semibold">Post Comment</button>
+                  <p id="acFeedback" class="hidden text-xs font-medium text-[#2D5A36]"></p>
+                </form>
+                <div class="space-y-4">
+                  ${comments.length
+                    ? comments.map(cm => `
+                        <div class="ed-card rounded-xl p-5 space-y-1.5">
+                          <div class="flex items-center justify-between gap-2 text-xs">
+                            <strong class="text-[#231F1D]">${esc(cm.name)}</strong>
+                            <span class="text-taupe">${fmtDate(cm.date)}</span>
+                          </div>
+                          <p class="font-serif-ed text-lg text-taupe leading-relaxed whitespace-pre-line">${esc(cm.text)}</p>
+                        </div>`).join("")
+                    : `<p class="text-sm text-taupe italic">No comments yet. Be the first reader to leave a note.</p>`}
+                </div>
+              </section>`;
+          })() : ""}
         </div>`;
     }
 
@@ -1590,7 +1679,98 @@
         b.onclick = () => navigate("article", b.dataset.openArticle);
       });
 
-      const subForm = document.getElementById("publicSubForm");
+      const likeBtn = document.getElementById("artLikeBtn");
+      if (likeBtn) {
+        likeBtn.onclick = async () => {
+          const artId = likeBtn.dataset.artId;
+          const art = publicData.articles.find(x => x.id === artId);
+          if (!art) return;
+          const set = getLikedSet();
+          const already = set.has(artId);
+          const action = already ? "unlike" : "like";
+          if (already) set.delete(artId); else set.add(artId);
+          saveLikedSet(set);
+          const prev = Number.isFinite(Number(art.likes)) ? Number(art.likes) : 0;
+          art.likes = Math.max(0, prev + (action === "unlike" ? -1 : 1));
+          renderRoute();
+          if (cloudLive) {
+            try {
+              const res = await fetch("/api/public/article-like", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ articleId: artId, action })
+              });
+              const json = await res.json();
+              if (json && json.ok && typeof json.likes === "number") {
+                art.likes = json.likes;
+                const el = document.getElementById("artLikeCount");
+                if (el) el.textContent = "(" + json.likes + ")";
+              }
+            } catch {}
+          }
+        };
+      }
+
+      const shareBtn = document.getElementById("artShareBtn");
+      if (shareBtn) {
+        shareBtn.onclick = async () => {
+          const url = getShareUrl(shareBtn.dataset.artId);
+          const title = shareBtn.dataset.artTitle || "Penelope";
+          if (navigator.share) {
+            try {
+              await navigator.share({ title, text: `Read ${title} on Penelope`, url });
+              return;
+            } catch {}
+          }
+          try {
+            await navigator.clipboard.writeText(url);
+            toast("Article link copied to clipboard!");
+          } catch {
+            toast("Share link shown below the buttons.");
+          }
+        };
+      }
+
+      const acForm = document.getElementById("artCommentForm");
+      if (acForm) {
+        acForm.onsubmit = async e => {
+          e.preventDefault();
+          const artId = acForm.dataset.artId;
+          const art = publicData.articles.find(x => x.id === artId);
+          if (!art) return;
+          const name = document.getElementById("acName").value.trim();
+          const text = document.getElementById("acText").value.trim();
+          if (!name || !text) return;
+          const btn = document.getElementById("acSubmitBtn");
+          btn.disabled = true;
+          btn.textContent = "Posting...";
+          const localComment = { id: "ac-" + Date.now(), name, text, date: new Date().toISOString().slice(0, 10) };
+          if (cloudLive) {
+            try {
+              const res = await fetch("/api/public/article-comment", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ articleId: artId, name, text })
+              });
+              const json = await res.json();
+              if (json && json.ok && Array.isArray(json.comments)) {
+                art.comments = json.comments;
+              } else {
+                art.comments = [localComment, ...(art.comments || [])];
+              }
+            } catch {
+              art.comments = [localComment, ...(art.comments || [])];
+            }
+          } else {
+            art.comments = [localComment, ...(art.comments || [])];
+            try { localStorage.setItem(LOCAL_KEY, JSON.stringify(publicData)); } catch {}
+          }
+          toast("Comment posted!");
+          renderRoute();
+        };
+      }
+
+            const subForm = document.getElementById("publicSubForm");
       if (subForm) {
         subForm.onsubmit = async e => {
           e.preventDefault();
@@ -2141,6 +2321,12 @@
         toast("All site copy & links updated live!");
       };
 
+      const initialRoute = parseUrlRoute();
+      if (initialRoute) currentRoute = initialRoute;
+      window.addEventListener("hashchange", () => {
+        const next = parseUrlRoute();
+        if (next) navigate(next.view, next.id, true);
+      });
       applyChromeCopy();
       renderRoute();
       loadPublicData();
