@@ -339,6 +339,7 @@
           <button type="button" data-admin-tab="submissions" class="admin-tab py-3.5 border-b-2 border-transparent text-taupe whitespace-nowrap">Submissions Inbox</button>
           <button type="button" data-admin-tab="volunteers" class="admin-tab py-3.5 border-b-2 border-transparent text-taupe whitespace-nowrap">Volunteers</button>
           <button type="button" data-admin-tab="about" class="admin-tab py-3.5 border-b-2 border-transparent text-taupe whitespace-nowrap">About &amp; Team</button>
+          <button type="button" data-admin-tab="bookclub" class="admin-tab py-3.5 border-b-2 border-transparent text-taupe whitespace-nowrap">Book Club</button>
           <button type="button" data-admin-tab="copy" class="admin-tab py-3.5 border-b-2 border-transparent text-taupe whitespace-nowrap">Site Copy &amp; Links</button>
         </div>
 
@@ -417,8 +418,16 @@
               </div>
               <textarea id="artBody" required rows="6" placeholder="Full article / poem / paper text (blank line = new paragraph) *" class="w-full px-3.5 py-2 rounded-lg text-sm font-serif-ed text-base"></textarea>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input id="artImageUrl" type="url" placeholder="Cover Image URL (optional)" class="px-3.5 py-2 rounded-lg text-xs" />
-                <input id="artPdfUrl" type="url" placeholder="PDF URL (for Research Papers, optional)" class="px-3.5 py-2 rounded-lg text-xs" />
+                <div class="space-y-1.5">
+                  <label class="block text-[10px] uppercase tracking-[0.14em] text-taupe">Cover Image (URL or Upload — max 5 MB)</label>
+                  <input id="artImageUrl" type="url" placeholder="Cover Image URL (optional)" class="w-full px-3.5 py-2 rounded-lg text-xs" />
+                  <input id="artImageFile" type="file" accept="image/*" class="w-full text-[11px] px-2 py-1.5 rounded-lg" />
+                </div>
+                <div class="space-y-1.5">
+                  <label class="block text-[10px] uppercase tracking-[0.14em] text-taupe">PDF File (URL or Upload — max 5 MB)</label>
+                  <input id="artPdfUrl" type="url" placeholder="PDF URL (for Research Papers, optional)" class="w-full px-3.5 py-2 rounded-lg text-xs" />
+                  <input id="artPdfFile" type="file" accept="application/pdf,.pdf" class="w-full text-[11px] px-2 py-1.5 rounded-lg" />
+                </div>
               </div>
               <div class="flex items-center justify-between gap-3 flex-wrap pt-1">
                 <select id="artStatus" class="px-3.5 py-2 rounded-lg text-xs">
@@ -461,6 +470,42 @@
               <button type="submit" class="px-6 py-2 rounded-lg btn-burgundy text-xs uppercase tracking-[0.14em] font-semibold">Save About Page</button>
             </form>
           </div>
+          <!-- Tab: Book Club Editor -->
+          <div id="adminTab-bookclub" class="hidden">
+            <form id="bookClubEditForm" class="ed-card rounded-xl p-5 space-y-5">
+              <div>
+                <h3 class="font-display text-xl font-semibold">Edit Book Club</h3>
+                <p class="text-xs text-taupe mt-1">Customize the current monthly read, discussion prompts, previous monthly reads, and reading recommendations. Existing reader contributions are always preserved.</p>
+              </div>
+              <div class="space-y-3 border-t border-ed pt-4">
+                <h4 class="text-[11px] uppercase tracking-[0.18em] text-burgundy font-semibold">Current Monthly Read</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input id="bcEditTitle" required type="text" placeholder="Book Title *" class="px-3.5 py-2 rounded-lg text-sm" />
+                  <input id="bcEditAuthor" required type="text" placeholder="Author *" class="px-3.5 py-2 rounded-lg text-sm" />
+                  <input id="bcEditMonth" type="text" placeholder="Month (e.g., December 2026)" class="px-3.5 py-2 rounded-lg text-sm" />
+                </div>
+                <textarea id="bcEditNote" rows="2" placeholder="Description / Editorial Note" class="w-full px-3.5 py-2 rounded-lg text-sm"></textarea>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input id="bcEditCoverUrl" type="url" placeholder="Cover Image URL" class="px-3.5 py-2 rounded-lg text-xs" />
+                  <input id="bcEditCoverFile" type="file" accept="image/*" class="w-full text-[11px] px-2 py-1.5 rounded-lg" />
+                </div>
+              </div>
+              <div class="space-y-2 border-t border-ed pt-4">
+                <label class="block text-[11px] uppercase tracking-[0.18em] text-burgundy font-semibold">Discussion Prompts (one per line)</label>
+                <textarea id="bcEditPrompts" rows="4" class="w-full px-3.5 py-2 rounded-lg text-xs"></textarea>
+              </div>
+              <div class="space-y-2 border-t border-ed pt-4">
+                <label class="block text-[11px] uppercase tracking-[0.18em] text-burgundy font-semibold">Previous Monthly Reads (one per line: Month | Title | Author)</label>
+                <textarea id="bcEditPrev" rows="4" placeholder="November 2026 | Invisible Cities | Italo Calvino" class="w-full px-3.5 py-2 rounded-lg text-xs font-mono"></textarea>
+              </div>
+              <div class="space-y-2 border-t border-ed pt-4">
+                <label class="block text-[11px] uppercase tracking-[0.18em] text-burgundy font-semibold">Reading Recommendations (one per line: Title | Author | Note)</label>
+                <textarea id="bcEditRecs" rows="4" placeholder="Dept. of Speculation | Jenny Offill | Sharp, fragmentary brilliance." class="w-full px-3.5 py-2 rounded-lg text-xs font-mono"></textarea>
+              </div>
+              <button type="submit" class="px-6 py-2.5 rounded-lg btn-burgundy text-xs uppercase tracking-[0.16em] font-semibold">Save Book Club</button>
+            </form>
+          </div>
+
           <!-- Tab: Site Copy & Links (edit every word across the site) -->
           <div id="adminTab-copy" class="hidden">
             <form id="siteCopyForm" class="ed-card rounded-xl p-5 space-y-5">
@@ -965,7 +1010,7 @@
     function articleCardHtml(a) {
       return `
         <article class="ed-card rounded-xl overflow-hidden flex flex-col">
-          ${a.image ? `<button type="button" data-open-article="${esc(a.id)}" class="aspect-[4/3] w-full overflow-hidden text-left"><img src="${esc(a.image)}" alt="" onerror="this.style.display='none'" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" /></button>` : ""}
+          ${a.image ? `<button type="button" data-open-article="${esc(a.id)}" class="aspect-[4/3] w-full overflow-hidden text-left flex items-center justify-center p-2" style="background: var(--beige);"><img src="${esc(a.image)}" alt="" onerror="this.style.display='none'" class="max-w-full max-h-full w-auto h-auto object-contain rounded transition-transform duration-500 hover:scale-[1.03]" /></button>` : ""}
           <div class="p-6 flex-1 flex flex-col justify-between gap-4">
             <div>
               <div class="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.2em] text-burgundy font-semibold mb-2.5">
@@ -986,70 +1031,199 @@
     }
 
     function renderHome() {
+      const c = getCopy();
       const issues = [...publicData.issues].sort((a, b) => new Date(b.date) - new Date(a.date));
       const latest = issues[0];
       const older = issues.slice(1);
-      const highlights = publicData.articles.slice(0, 6);
+      const articles = publicData.articles || [];
+      const lead = articles[0];
+      const indexList = articles.slice(1, 5);
+      const gridRest = articles.slice(5, 11);
+      const bc = (publicData.bookClub && publicData.bookClub.currentRead) ? publicData.bookClub.currentRead : null;
+
+      const deptMeta = [
+        { key: "poetry", label: c.poetryTitle, count: articles.filter(a => a.category === "poetry").length },
+        { key: "fiction", label: c.fictionTitle, count: articles.filter(a => a.category === "fiction").length },
+        { key: "non-fiction", label: c.nonFictionTitle, count: articles.filter(a => a.category === "non-fiction").length },
+        { key: "research", label: c.researchTitle, count: articles.filter(a => a.category === "research").length },
+        { key: "bookclub", label: c.bookclubTitle, count: articles.filter(a => a.category === "book-review").length }
+      ];
 
       return `
-        <div class="page-enter max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-20">
-          <!-- Prominent Latest Issue Hero -->
+        <div class="page-enter max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16 sm:space-y-20">
+
+          <!-- Broadsheet Edition Ribbon -->
+          <div class="flex flex-wrap items-center justify-between gap-3 py-3 border-y border-ed text-[10px] uppercase tracking-[0.26em] text-taupe">
+            <span>Est. 2026 • Independent Literary Journal</span>
+            <span class="text-burgundy font-semibold">${latest ? esc(latest.number) + " • " + fmtDate(latest.date) : esc(c.brandSubtitle)}</span>
+            <span>${articles.length} Published ${articles.length === 1 ? "Work" : "Works"} • ${issues.length} ${issues.length === 1 ? "Issue" : "Issues"}</span>
+          </div>
+
+          <!-- Asymmetric Magazine Cover Spread -->
           ${latest ? `
-            <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-              <div class="lg:col-span-6 space-y-5">
-                <div class="flex items-center gap-3 text-[11px] uppercase tracking-[0.26em] text-burgundy font-semibold">
-                  <span>Latest Edition</span>
-                  <span class="w-10 h-px bg-[#6B212A]"></span>
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+              <div class="lg:col-span-7 space-y-6">
+                <div class="flex items-center gap-3 text-[11px] uppercase tracking-[0.28em] text-burgundy font-semibold">
+                  <span>Current Edition</span>
+                  <span class="w-12 h-px bg-[#6B212A]"></span>
                   <span>${esc(latest.number)}</span>
                 </div>
-                <h1 class="font-display text-5xl sm:text-6xl font-semibold leading-[1.06] text-[#231F1D]">${esc(latest.title)}</h1>
-                <p class="font-serif-ed italic text-2xl text-taupe leading-relaxed">${esc(latest.theme)}</p>
-                <p class="text-sm text-taupe leading-relaxed max-w-xl">${esc(latest.editorNote)}</p>
+                <h1 class="font-display text-5xl sm:text-6xl lg:text-[4.25rem] font-semibold leading-[1.03] tracking-tight text-[#231F1D]">${esc(latest.title)}</h1>
+                <p class="font-serif-ed italic text-2xl sm:text-3xl text-taupe leading-snug max-w-2xl">${esc(latest.theme)}</p>
+                <p class="drop-cap font-serif-ed text-xl leading-relaxed text-taupe max-w-2xl">${esc(latest.editorNote)}</p>
                 <div class="flex flex-wrap items-center gap-3 pt-2">
-                  <button type="button" data-open-issue="${esc(latest.id)}" class="px-6 py-3 rounded-lg btn-burgundy text-xs uppercase tracking-[0.16em] font-semibold">Read Complete Issue</button>
-                  ${latest.pdfUrl ? `<a href="${esc(latest.pdfUrl)}" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-lg btn-outline-ed text-xs uppercase tracking-[0.16em]">PDF Edition ↗</a>` : ""}
+                  <button type="button" data-open-issue="${esc(latest.id)}" class="px-7 py-3.5 rounded-lg btn-burgundy text-xs uppercase tracking-[0.16em] font-semibold">Read Complete Issue</button>
+                  ${latest.pdfUrl ? `<a href="${esc(latest.pdfUrl)}" target="_blank" rel="noopener noreferrer" class="px-5 py-3.5 rounded-lg btn-outline-ed text-xs uppercase tracking-[0.16em]">PDF Edition ↗</a>` : ""}
+                  <button type="button" data-nav="submissions" class="px-5 py-3.5 rounded-lg border border-ed text-xs uppercase tracking-[0.16em] text-taupe hover:text-[#6B212A] hover:border-[#6B212A] transition-colors">Submit Work</button>
                 </div>
-                <p class="text-xs text-taupe pt-2">Published ${fmtDate(latest.date)} • Featuring ${esc(latest.contributors)}</p>
+                ${latest.contributors ? `<p class="text-[11px] uppercase tracking-[0.16em] text-taupe pt-2 border-t border-ed">Featuring <span class="text-[#231F1D] font-medium">${esc(latest.contributors)}</span></p>` : ""}
               </div>
-              <div class="lg:col-span-6">
-                <button type="button" data-open-issue="${esc(latest.id)}" class="block w-full rounded-xl overflow-hidden border border-ed aspect-[4/5] max-h-[560px] shadow-xl group">
-                  <img src="${esc(latest.cover || PHOTOS.openBook)}" alt="${esc(latest.title)}" onerror="this.style.display='none'" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+
+              <div class="lg:col-span-5">
+                <button type="button" data-open-issue="${esc(latest.id)}" class="block w-full rounded-2xl border border-ed p-4 sm:p-5 shadow-2xl group transition-all hover:border-[#6B212A]" style="background: var(--beige);">
+                  <div class="rounded-xl overflow-hidden border border-ed flex items-center justify-center p-2" style="background: var(--ivory);">
+                    <img src="${esc(latest.cover || PHOTOS.openBook)}" alt="${esc(latest.title)}" onerror="this.style.display='none'" class="w-full max-h-[500px] object-contain rounded-lg transition-transform duration-700 group-hover:scale-[1.02]" />
+                  </div>
+                  <div class="flex items-center justify-between gap-2 pt-3.5 px-1 text-[10px] uppercase tracking-[0.22em] text-taupe">
+                    <span class="font-semibold text-burgundy">${esc(latest.number)}</span>
+                    <span>Open Folio →</span>
+                  </div>
                 </button>
               </div>
             </section>` : ""}
 
-          <!-- Archive of Previous Issues -->
-          <section class="rule-double pt-12 space-y-6">
-            <div class="flex items-end justify-between gap-4">
-              <div>
-                <p class="text-[10px] uppercase tracking-[0.24em] text-burgundy font-semibold mb-1">Editions</p>
-                <h2 class="font-display text-3xl sm:text-4xl font-semibold">Previous Issues Archive</h2>
-              </div>
-              <button type="button" data-nav="issues" class="text-xs uppercase tracking-[0.16em] text-burgundy font-semibold hover:underline">All Issues →</button>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              ${(older.length ? older : issues).map(iss => `
-                <button type="button" data-open-issue="${esc(iss.id)}" class="ed-card rounded-xl overflow-hidden text-left flex flex-col">
-                  <div class="aspect-[16/10] w-full overflow-hidden"><img src="${esc(iss.cover || PHOTOS.candle)}" alt="" onerror="this.style.display='none'" class="w-full h-full object-cover" /></div>
-                  <div class="p-5 space-y-1.5">
-                    <div class="text-[10px] uppercase tracking-[0.2em] text-burgundy font-semibold">${esc(iss.number)} • ${fmtDate(iss.date)}</div>
-                    <h3 class="font-display text-2xl font-semibold">${esc(iss.title)}</h3>
-                    <p class="font-serif-ed italic text-lg text-taupe">${esc(iss.theme)}</p>
-                  </div>
+          <!-- Department Index Strip -->
+          <section class="border-y border-ed py-5">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+              ${deptMeta.map(d => `
+                <button type="button" data-nav="${d.key}" class="group text-left p-3 rounded-xl border border-transparent hover:border-ed transition-all" style="background: transparent;">
+                  <div class="text-[10px] uppercase tracking-[0.2em] text-burgundy font-semibold">${String(d.count).padStart(2, "0")} ${d.count === 1 ? "Piece" : "Pieces"}</div>
+                  <div class="font-display text-xl sm:text-2xl font-semibold text-[#231F1D] group-hover:text-[#6B212A] transition-colors mt-0.5">${esc(d.label)}</div>
                 </button>`).join("")}
             </div>
           </section>
 
-          <!-- Selected Writing Across Sections -->
-          <section class="rule-double pt-12 space-y-6">
-            <div>
-              <p class="text-[10px] uppercase tracking-[0.24em] text-burgundy font-semibold mb-1">From the Pages</p>
-              <h2 class="font-display text-3xl sm:text-4xl font-semibold">Selected Writing</h2>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              ${highlights.map(articleCardHtml).join("")}
+          <!-- Featured Spotlight + Numbered Table of Contents -->
+          ${lead ? `
+            <section class="space-y-8">
+              <div class="flex items-end justify-between gap-4">
+                <div>
+                  <p class="text-[10px] uppercase tracking-[0.24em] text-burgundy font-semibold mb-1">Editor’s Pick</p>
+                  <h2 class="font-display text-3xl sm:text-4xl font-semibold">From the Pages</h2>
+                </div>
+                <button type="button" data-nav="issues" class="text-xs uppercase tracking-[0.16em] text-burgundy font-semibold hover:underline">Full Archive →</button>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <!-- Lead Story Spotlight -->
+                <article class="lg:col-span-7 ed-card rounded-2xl overflow-hidden flex flex-col">
+                  ${lead.image ? `
+                    <button type="button" data-open-article="${esc(lead.id)}" class="w-full flex items-center justify-center p-4 sm:p-6 border-b border-ed" style="background: var(--beige);">
+                      <img src="${esc(lead.image)}" alt="${esc(lead.title)}" onerror="this.style.display='none'" class="max-w-full max-h-[360px] w-auto h-auto object-contain rounded-lg transition-transform duration-500 hover:scale-[1.02]" />
+                    </button>` : ""}
+                  <div class="p-7 sm:p-8 flex-1 flex flex-col justify-between gap-4">
+                    <div class="space-y-2.5">
+                      <div class="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.22em] text-burgundy font-semibold">
+                        <span>${esc(catLabel(lead.category))}</span>
+                        <span class="text-taupe font-normal">${fmtDate(lead.date)}</span>
+                      </div>
+                      <button type="button" data-open-article="${esc(lead.id)}" class="text-left">
+                        <h3 class="font-display text-3xl sm:text-4xl font-semibold leading-tight hover:text-[#6B212A] transition-colors">${esc(lead.title)}</h3>
+                      </button>
+                      <p class="font-serif-ed text-xl text-taupe leading-relaxed">${esc(lead.intro)}</p>
+                    </div>
+                    <div class="flex items-center justify-between gap-3 pt-4 border-t border-ed text-xs">
+                      <span class="font-medium text-[#231F1D]">By ${esc(lead.author)}</span>
+                      <button type="button" data-open-article="${esc(lead.id)}" class="text-burgundy uppercase tracking-[0.14em] font-semibold hover:underline">Read More →</button>
+                    </div>
+                  </div>
+                </article>
+
+                <!-- Numbered Index Column -->
+                <div class="lg:col-span-5 ed-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+                  <div>
+                    <div class="text-[10px] uppercase tracking-[0.24em] text-burgundy font-semibold pb-4 border-b border-ed">In This Selection</div>
+                    <div class="divide-y divide-[#D9CEBC]/40">
+                      ${(indexList.length ? indexList : []).map((a, idx) => `
+                        <button type="button" data-open-article="${esc(a.id)}" class="w-full py-5 flex items-baseline gap-4 text-left group">
+                          <span class="font-serif-ed text-2xl text-burgundy shrink-0">${String(idx + 2).padStart(2, "0")}</span>
+                          <div class="min-w-0 space-y-1">
+                            <div class="text-[10px] uppercase tracking-[0.18em] text-taupe">${esc(catLabel(a.category))} • ${fmtDate(a.date)}</div>
+                            <div class="font-display text-xl sm:text-2xl font-semibold leading-snug text-[#231F1D] group-hover:text-[#6B212A] transition-colors">${esc(a.title)}</div>
+                            <div class="text-xs text-taupe">By ${esc(a.author)}</div>
+                          </div>
+                        </button>`).join("")}
+                      ${!indexList.length ? `<p class="py-6 text-sm text-taupe">More pieces will appear here as they are published.</p>` : ""}
+                    </div>
+                  </div>
+                  <div class="pt-5 border-t border-ed flex items-center justify-between text-xs text-taupe">
+                    <span>Updated live from our editorial desk</span>
+                    <button type="button" data-nav="poetry" class="text-burgundy font-semibold hover:underline">Browse →</button>
+                  </div>
+                </div>
+              </div>
+
+              ${gridRest.length ? `
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
+                  ${gridRest.map(articleCardHtml).join("")}
+                </div>` : ""}
+            </section>` : ""}
+
+          <!-- Dual Band: Book Club Spotlight & Contribute -->
+          <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            ${bc ? `
+              <div class="lg:col-span-7 ed-card rounded-2xl overflow-hidden grid grid-cols-1 sm:grid-cols-12">
+                <div class="sm:col-span-5 flex items-center justify-center p-4" style="background: var(--beige);">
+                  <img src="${esc(bc.cover || PHOTOS.library)}" alt="${esc(bc.title)}" onerror="this.style.display='none'" class="max-w-full max-h-[260px] w-auto h-auto object-contain rounded-lg" />
+                </div>
+                <div class="sm:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-4">
+                  <div class="space-y-2">
+                    <div class="text-[10px] uppercase tracking-[0.24em] text-burgundy font-semibold">Book Club • ${esc(bc.month || "Monthly Read")}</div>
+                    <h3 class="font-display text-3xl font-semibold">${esc(bc.title)}</h3>
+                    <div class="text-xs text-taupe">by ${esc(bc.author)}</div>
+                    <p class="font-serif-ed text-lg text-taupe leading-relaxed pt-1">${esc(bc.note)}</p>
+                  </div>
+                  <button type="button" data-nav="bookclub" class="self-start text-xs uppercase tracking-[0.16em] text-burgundy font-semibold hover:underline">Join the Reading Circle →</button>
+                </div>
+              </div>` : ""}
+
+            <div class="${bc ? "lg:col-span-5" : "lg:col-span-12"} ed-card rounded-2xl p-7 sm:p-9 flex flex-col justify-between gap-6 border-l-4 border-[#6B212A]">
+              <div class="space-y-3">
+                <div class="text-[10px] uppercase tracking-[0.24em] text-burgundy font-semibold">Open Call</div>
+                <h3 class="font-display text-3xl font-semibold leading-tight">Send us something you lingered over.</h3>
+                <p class="font-serif-ed text-xl text-taupe leading-relaxed">${esc(c.submissionsSubtitle)}</p>
+              </div>
+              <div class="flex flex-wrap gap-3">
+                <button type="button" data-nav="submissions" class="px-5 py-2.5 rounded-lg btn-burgundy text-xs uppercase tracking-[0.14em] font-semibold">Submit Work</button>
+                <button type="button" data-nav="volunteer" class="px-5 py-2.5 rounded-lg btn-outline-ed text-xs uppercase tracking-[0.14em]">Volunteer</button>
+              </div>
             </div>
           </section>
+
+          <!-- Previous Issues Archive (only shown when >1 issue exists) -->
+          ${older.length ? `
+            <section class="rule-double pt-12 space-y-6">
+              <div class="flex items-end justify-between gap-4">
+                <div>
+                  <p class="text-[10px] uppercase tracking-[0.24em] text-burgundy font-semibold mb-1">Editions</p>
+                  <h2 class="font-display text-3xl sm:text-4xl font-semibold">Previous Issues Archive</h2>
+                </div>
+                <button type="button" data-nav="issues" class="text-xs uppercase tracking-[0.16em] text-burgundy font-semibold hover:underline">All Issues →</button>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                ${older.map(iss => `
+                  <button type="button" data-open-issue="${esc(iss.id)}" class="ed-card rounded-xl overflow-hidden text-left flex flex-col">
+                    <div class="aspect-[16/10] w-full overflow-hidden flex items-center justify-center p-2" style="background: var(--beige);">
+                      <img src="${esc(iss.cover || PHOTOS.candle)}" alt="" onerror="this.style.display='none'" class="max-w-full max-h-full w-auto h-auto object-contain rounded" />
+                    </div>
+                    <div class="p-5 space-y-1.5">
+                      <div class="text-[10px] uppercase tracking-[0.2em] text-burgundy font-semibold">${esc(iss.number)} • ${fmtDate(iss.date)}</div>
+                      <h3 class="font-display text-2xl font-semibold">${esc(iss.title)}</h3>
+                      <p class="font-serif-ed italic text-lg text-taupe">${esc(iss.theme)}</p>
+                    </div>
+                  </button>`).join("")}
+              </div>
+            </section>` : ""}
         </div>`;
     }
 
@@ -1194,7 +1368,7 @@
             </div>
           </header>
           ${a.abstract ? `<div class="p-5 rounded-xl border border-ed text-sm leading-relaxed" style="background: var(--beige);"><strong>Abstract:</strong> ${esc(a.abstract)}</div>` : ""}
-          ${a.image ? `<div class="rounded-xl overflow-hidden border border-ed aspect-[16/10]"><img src="${esc(a.image)}" alt="" onerror="this.style.display='none'" class="w-full h-full object-cover" /></div>` : ""}
+          ${a.image ? `<div class="rounded-xl overflow-hidden border border-ed flex items-center justify-center p-3 sm:p-5" style="background: var(--beige);"><img src="${esc(a.image)}" alt="" onerror="this.style.display='none'" class="w-full max-h-[680px] object-contain rounded-lg" /></div>` : ""}
           <div class="font-serif-ed text-[22px] leading-[1.82] text-[#231F1D]">
             ${paras.map((p, i) => `<p class="${i === 0 ? "drop-cap" : ""} mb-6 whitespace-pre-line">${esc(p)}</p>`).join("")}
           </div>
@@ -1215,7 +1389,7 @@
 
           <!-- Current Monthly Read -->
           <section class="ed-card rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-            <div class="lg:col-span-5 aspect-[4/3] lg:aspect-auto"><img src="${esc(bc.currentRead.cover || PHOTOS.library)}" alt="" onerror="this.style.display='none'" class="w-full h-full object-cover" /></div>
+            <div class="lg:col-span-5 aspect-[4/3] lg:aspect-auto flex items-center justify-center p-3" style="background: var(--beige);"><img src="${esc(bc.currentRead.cover || PHOTOS.library)}" alt="" onerror="this.style.display='none'" class="max-w-full max-h-[460px] w-auto h-auto object-contain rounded-lg" /></div>
             <div class="lg:col-span-7 p-8 sm:p-10 space-y-4">
               <div class="text-[10px] uppercase tracking-[0.24em] text-burgundy font-semibold">Current Monthly Read • ${esc(bc.currentRead.month)}</div>
               <h2 class="font-display text-4xl font-semibold">${esc(bc.currentRead.title)}</h2>
@@ -1645,7 +1819,20 @@
       document.getElementById("edEmail").value = ab.email || "";
       document.getElementById("edTeam").value = (ab.team || []).map(m => `${m.name} | ${m.role} | ${m.bio}`).join("\n");
 
-      // Populate Site Copy & Links tab
+      // Populate Book Club tab
+      const bcData = adminData.bookClub || DEFAULT_STATE.bookClub;
+      const bcCur = bcData.currentRead || {};
+      const setBC = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
+      setBC("bcEditTitle", bcCur.title);
+      setBC("bcEditAuthor", bcCur.author);
+      setBC("bcEditMonth", bcCur.month);
+      setBC("bcEditNote", bcCur.note);
+      setBC("bcEditCoverUrl", bcCur.cover);
+      setBC("bcEditPrompts", (bcData.prompts || []).join("\n"));
+      setBC("bcEditPrev", (bcData.previousReads || []).map(r => `${r.month} | ${r.title} | ${r.author}`).join("\n"));
+      setBC("bcEditRecs", (bcData.recommendations || []).map(r => `${r.title} | ${r.author} | ${r.note || ""}`).join("\n"));
+
+            // Populate Site Copy & Links tab
       const sc = { ...DEFAULT_SITE_COPY, ...(adminData.siteCopy || {}) };
       const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
       setV("scBrandName", sc.brandName);
@@ -1758,7 +1945,7 @@
             b.style.borderColor = act ? "var(--burgundy)" : "transparent";
             b.style.color = act ? "var(--burgundy)" : "var(--taupe)";
           });
-          ["issues", "articles", "submissions", "volunteers", "about", "copy"].forEach(t => {
+          ["issues", "articles", "submissions", "volunteers", "about", "bookclub", "copy"].forEach(t => {
             document.getElementById("adminTab-" + t).classList.toggle("hidden", t !== btn.dataset.adminTab);
           });
         };
@@ -1827,6 +2014,10 @@
 
       document.getElementById("articleForm").onsubmit = async e => {
         e.preventDefault();
+        const imgFile = document.getElementById("artImageFile").files?.[0];
+        const pdfFile = document.getElementById("artPdfFile").files?.[0];
+        const imgUp = imgFile ? await uploadAdminFile(imgFile) : "";
+        const pdfUp = pdfFile ? await uploadAdminFile(pdfFile) : "";
         const editId = document.getElementById("artEditId").value;
         const obj = {
           id: editId || "a-" + Date.now(),
@@ -1839,8 +2030,8 @@
           abstract: document.getElementById("artAbstract").value.trim(),
           keywords: document.getElementById("artKeywords").value.trim(),
           body: document.getElementById("artBody").value.trim(),
-          image: document.getElementById("artImageUrl").value.trim(),
-          pdfUrl: document.getElementById("artPdfUrl").value.trim(),
+          image: imgUp || document.getElementById("artImageUrl").value.trim(),
+          pdfUrl: pdfUp || document.getElementById("artPdfUrl").value.trim(),
           status: document.getElementById("artStatus").value
         };
         const idx = adminData.articles.findIndex(x => x.id === obj.id);
@@ -1869,7 +2060,36 @@
         toast("About & Team updated live!");
       };
 
-      document.getElementById("siteCopyForm").onsubmit = async e => {
+      document.getElementById("bookClubEditForm").onsubmit = async e => {
+        e.preventDefault();
+        const coverFile = document.getElementById("bcEditCoverFile").files?.[0];
+        const coverUp = coverFile ? await uploadAdminFile(coverFile) : "";
+        const prevBc = adminData.bookClub || {};
+        adminData.bookClub = {
+          currentRead: {
+            title: document.getElementById("bcEditTitle").value.trim(),
+            author: document.getElementById("bcEditAuthor").value.trim(),
+            month: document.getElementById("bcEditMonth").value.trim(),
+            note: document.getElementById("bcEditNote").value.trim(),
+            cover: coverUp || document.getElementById("bcEditCoverUrl").value.trim() || PHOTOS.library
+          },
+          prompts: document.getElementById("bcEditPrompts").value.split("\n").map(l => l.trim()).filter(Boolean),
+          previousReads: document.getElementById("bcEditPrev").value.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+            const [month, title, author] = l.split("|").map(x => (x || "").trim());
+            return { month: month || "", title: title || "", author: author || "" };
+          }),
+          recommendations: document.getElementById("bcEditRecs").value.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+            const [title, author, note] = l.split("|").map(x => (x || "").trim());
+            return { title: title || "", author: author || "", note: note || "" };
+          }),
+          contributions: Array.isArray(prevBc.contributions) ? prevBc.contributions : []
+        };
+        await saveAdminData();
+        document.getElementById("bcEditCoverFile").value = "";
+        toast("Book Club updated live!");
+      };
+
+            document.getElementById("siteCopyForm").onsubmit = async e => {
         e.preventDefault();
         const gv = id => (document.getElementById(id)?.value || "").trim();
         adminData.siteCopy = {
