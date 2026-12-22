@@ -209,6 +209,10 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-3">
       <span id="chromeTopTagline" class="truncate">Independent Digital Literary Magazine</span>
       <div class="flex items-center gap-4 shrink-0">
+        <button type="button" id="openSearchBtn" class="inline-flex items-center gap-1 hover:text-[#6B212A] transition-colors font-medium" aria-label="Search Penelope" title="Search articles & issues">
+          <i data-lucide="search" class="w-3 h-3"></i>
+          <span>Search</span>
+        </button>
         <button type="button" id="themeToggleBtn" class="inline-flex items-center gap-1 transition-colors font-medium" aria-label="Switch color theme" title="Switch light/dark theme">
           <i data-lucide="sun" class="w-3 h-3" id="themeToggleIcon"></i>
           <span id="themeToggleLabel">Light</span>
@@ -614,6 +618,22 @@
     </div>
   </div>
 
+  <!-- Global Search Modal -->
+  <div id="searchModal" class="hidden fixed inset-0 z-50 modal-bg flex items-start justify-center p-4 pt-16 sm:pt-24">
+    <div class="w-full max-w-2xl rounded-2xl border border-ed overflow-hidden shadow-2xl flex flex-col max-h-[80vh]" style="background: var(--ivory);">
+      <div class="flex items-center gap-3 px-5 py-4 border-b border-ed" style="background: var(--beige);">
+        <i data-lucide="search" class="w-4 h-4 text-burgundy shrink-0"></i>
+        <input id="searchInput" type="search" autocomplete="off" placeholder="Search articles, authors, poems, issues, Book Club..." class="w-full bg-transparent border-0 text-sm focus:outline-none" style="background: transparent; border: none;" />
+        <button type="button" id="closeSearchBtn" class="w-7 h-7 rounded-full border border-ed flex items-center justify-center hover:border-[#6B212A] shrink-0" aria-label="Close search">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+      <div id="searchResults" class="overflow-y-auto p-5 space-y-3 text-sm">
+        <p class="text-xs text-taupe text-center py-6">Start typing to search published articles, issues, and Book Club picks.</p>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="toast px-5 py-2.5 rounded-full text-xs font-medium shadow-xl" style="background: var(--charcoal); color: var(--ivory);"></div>
 
@@ -884,31 +904,47 @@
     }
 
     async function loadPublicData() {
-      // Load local fallback first
+      // Load local cache only for instant paint while cloud loads
       try {
         const raw = localStorage.getItem(LOCAL_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.issues) publicData = { ...DEFAULT_STATE, ...parsed };
+          if (parsed && typeof parsed === "object") {
+            publicData = {
+              siteCopy: { ...DEFAULT_SITE_COPY, ...(parsed.siteCopy || {}) },
+              about: parsed.about || DEFAULT_STATE.about,
+              issues: Array.isArray(parsed.issues) ? parsed.issues.filter(i => i.status === "published") : DEFAULT_STATE.issues,
+              articles: Array.isArray(parsed.articles) ? parsed.articles.filter(a => a.status === "published") : DEFAULT_STATE.articles,
+              bookClub: parsed.bookClub || DEFAULT_STATE.bookClub,
+              submissions: [],
+              volunteers: []
+            };
+          }
         }
       } catch {}
 
       try {
-        const res = await fetch("/api/data", { cache: "no-store" });
-        if (!res.ok) return;
+        const res = await fetch("/api/data?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) {
+          cloudLive = false;
+          updateAdminBadge();
+          return;
+        }
         const json = await res.json();
         if (json && json.ok) {
           cloudLive = true;
-          if (json.data && Array.isArray(json.data.issues) && json.data.issues.length) {
+          if (json.data && typeof json.data === "object") {
             publicData = {
               siteCopy: { ...DEFAULT_SITE_COPY, ...(json.data.siteCopy || {}) },
               about: json.data.about || DEFAULT_STATE.about,
-              issues: json.data.issues,
-              articles: json.data.articles || [],
+              issues: Array.isArray(json.data.issues) ? json.data.issues : [],
+              articles: Array.isArray(json.data.articles) ? json.data.articles : [],
               bookClub: json.data.bookClub || DEFAULT_STATE.bookClub,
               submissions: [],
               volunteers: []
             };
+            // Sync local cache to exact live cloud state so stale drafts never mislead
+            try { localStorage.setItem(LOCAL_KEY, JSON.stringify(publicData)); } catch {}
             applyChromeCopy();
           }
           renderRoute();
@@ -921,10 +957,20 @@
 
     async function loadAdminData() {
       if (!cloudLive) {
+        // One more attempt to connect to live cloud before falling back
+        try {
+          const ping = await fetch("/api/data?t=" + Date.now(), { cache: "no-store" });
+          if (ping.ok) cloudLive = true;
+        } catch {}
+      }
+      if (!cloudLive) {
         adminData = JSON.parse(JSON.stringify(publicData));
         return true;
       }
-      const res = await fetch("/api/admin/data", { headers: { "X-Admin-Pin": adminPin } });
+      const res = await fetch("/api/admin/data?t=" + Date.now(), {
+        headers: { "X-Admin-Pin": adminPin },
+        cache: "no-store"
+      });
       if (!res.ok) return false;
       const json = await res.json();
       adminData = json.data ? { ...DEFAULT_STATE, ...json.data } : JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -932,7 +978,6 @@
     }
 
     async function saveAdminData() {
-      try { localStorage.setItem(LOCAL_KEY, JSON.stringify(adminData)); } catch {}
       publicData = {
         ...publicData,
         siteCopy: adminData.siteCopy || DEFAULT_SITE_COPY,
@@ -941,19 +986,36 @@
         articles: (adminData.articles || []).filter(a => a.status === "published"),
         bookClub: adminData.bookClub
       };
+      try { localStorage.setItem(LOCAL_KEY, JSON.stringify(publicData)); } catch {}
       renderRoute();
 
       if (!cloudLive) {
-        toast("Saved locally (Preview Mode).");
-        return;
+        try {
+          const ping = await fetch("/api/data?t=" + Date.now(), { cache: "no-store" });
+          if (ping.ok) cloudLive = true;
+        } catch {}
       }
-      const res = await fetch("/api/admin/save", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-Admin-Pin": adminPin },
-        body: JSON.stringify(adminData)
-      });
-      if (res.ok) toast("Saved & synced live!");
-      else toast("Could not sync to cloud. Check Admin PIN.");
+      if (!cloudLive) {
+        toast("WARNING: Saved ONLY on this device (cloud offline).");
+        return false;
+      }
+      try {
+        const res = await fetch("/api/admin/save", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Admin-Pin": adminPin },
+          body: JSON.stringify(adminData)
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (res.ok && payload.ok) {
+          toast("Saved & live for everyone!");
+          return true;
+        }
+        toast("Cloud save failed (" + res.status + "): " + (payload.error || "Check Admin PIN or size."));
+        return false;
+      } catch (err) {
+        toast("Network error while saving to cloud — retry before closing.");
+        return false;
+      }
     }
 
     async function uploadAdminFile(file) {
@@ -2320,6 +2382,100 @@
         applyChromeCopy();
         toast("All site copy & links updated live!");
       };
+
+      const searchModal = document.getElementById("searchModal");
+      const searchInput = document.getElementById("searchInput");
+      const searchResults = document.getElementById("searchResults");
+
+      function renderSearchResults(q) {
+        const query = String(q || "").trim().toLowerCase();
+        if (!query) {
+          searchResults.innerHTML = '<p class="text-xs text-taupe text-center py-6">Start typing to search published articles, issues, and Book Club picks.</p>';
+          return;
+        }
+        const hits = [];
+        (publicData.articles || []).forEach(a => {
+          const hay = [a.title, a.author, a.category, a.intro, a.keywords, a.body].join(" ").toLowerCase();
+          if (hay.includes(query)) {
+            hits.push({
+              type: catLabel(a.category),
+              title: a.title,
+              sub: `By ${a.author} • ${fmtDate(a.date)}`,
+              action: `article`,
+              id: a.id
+            });
+          }
+        });
+        (publicData.issues || []).forEach(iss => {
+          const hay = [iss.number, iss.title, iss.theme, iss.editorNote, iss.contributors].join(" ").toLowerCase();
+          if (hay.includes(query)) {
+            hits.push({
+              type: iss.number || "Issue",
+              title: iss.title,
+              sub: iss.theme || fmtDate(iss.date),
+              action: `issue`,
+              id: iss.id
+            });
+          }
+        });
+        const bc = publicData.bookClub || {};
+        if (bc.currentRead && [bc.currentRead.title, bc.currentRead.author, bc.currentRead.note].join(" ").toLowerCase().includes(query)) {
+          hits.push({ type: "Book Club", title: bc.currentRead.title, sub: `by ${bc.currentRead.author}`, action: "bookclub", id: null });
+        }
+        (bc.previousReads || []).forEach(r => {
+          if ([r.title, r.author, r.month].join(" ").toLowerCase().includes(query)) {
+            hits.push({ type: "Previous Read", title: r.title, sub: `${r.author} • ${r.month}`, action: "bookclub", id: null });
+          }
+        });
+        (bc.recommendations || []).forEach(r => {
+          if ([r.title, r.author, r.note].join(" ").toLowerCase().includes(query)) {
+            hits.push({ type: "Recommendation", title: r.title, sub: `${r.author} — ${r.note || ""}`, action: "bookclub", id: null });
+          }
+        });
+
+        if (!hits.length) {
+          searchResults.innerHTML = `<p class="text-xs text-taupe text-center py-8">No results found for “${esc(q)}”.</p>`;
+          return;
+        }
+        searchResults.innerHTML = hits.slice(0, 20).map((h, i) => `
+          <button type="button" data-search-idx="${i}" class="w-full text-left ed-card rounded-xl p-4 hover:border-[#6B212A] transition-colors">
+            <div class="text-[10px] uppercase tracking-[0.2em] text-burgundy font-semibold">${esc(h.type)}</div>
+            <div class="font-display text-xl font-semibold text-[#231F1D] mt-0.5">${esc(h.title)}</div>
+            <div class="text-xs text-taupe mt-0.5 truncate">${esc(h.sub)}</div>
+          </button>`).join("");
+        searchResults.querySelectorAll("[data-search-idx]").forEach(btn => {
+          btn.onclick = () => {
+            const h = hits[Number(btn.dataset.searchIdx)];
+            searchModal.classList.add("hidden");
+            document.body.style.overflow = "";
+            navigate(h.action, h.id);
+          };
+        });
+      }
+
+      document.getElementById("openSearchBtn").onclick = () => {
+        searchModal.classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+        setTimeout(() => searchInput.focus(), 40);
+        renderSearchResults(searchInput.value);
+      };
+      document.getElementById("closeSearchBtn").onclick = () => {
+        searchModal.classList.add("hidden");
+        document.body.style.overflow = "";
+      };
+      searchModal.onclick = e => {
+        if (e.target === searchModal) {
+          searchModal.classList.add("hidden");
+          document.body.style.overflow = "";
+        }
+      };
+      searchInput.oninput = () => renderSearchResults(searchInput.value);
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && !searchModal.classList.contains("hidden")) {
+          searchModal.classList.add("hidden");
+          document.body.style.overflow = "";
+        }
+      });
 
       const initialRoute = parseUrlRoute();
       if (initialRoute) currentRoute = initialRoute;
