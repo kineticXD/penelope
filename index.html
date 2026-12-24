@@ -587,14 +587,19 @@
               </div>
 
               <div class="space-y-3 border-t border-ed pt-4">
-                <h4 class="text-[11px] uppercase tracking-[0.18em] text-burgundy font-semibold">Submissions Page (No Guidelines Side Box)</h4>
+                <h4 class="text-[11px] uppercase tracking-[0.18em] text-burgundy font-semibold">Submissions Page (Guidelines Intact + External Link)</h4>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <input id="scSubEyebrow" type="text" placeholder="Submissions Eyebrow" class="px-3.5 py-2 rounded-lg text-sm" />
                   <input id="scSubTitle" type="text" placeholder="Submissions Title" class="px-3.5 py-2 rounded-lg text-sm" />
-                  <input id="scSubButton" type="text" placeholder="Submit Button Label" class="px-3.5 py-2 rounded-lg text-sm" />
+                  <input id="scSubButton" type="text" placeholder="Link Button Label" class="px-3.5 py-2 rounded-lg text-sm" />
                 </div>
                 <textarea id="scSubSubtitle" rows="2" placeholder="Submissions Intro" class="w-full px-3.5 py-2 rounded-lg text-sm"></textarea>
-                <textarea id="scSubNote" rows="2" placeholder="Optional note above form (leave blank to hide)" class="w-full px-3.5 py-2 rounded-lg text-sm"></textarea>
+                <input id="scSubLinkUrl" type="url" placeholder="Submission Form Link URL (Google Form / Linktree)" class="w-full px-3.5 py-2 rounded-lg text-sm" />
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input id="scSubLinkHeading" type="text" placeholder="Submission Card Heading" class="px-3.5 py-2 rounded-lg text-sm" />
+                  <input id="scSubLinkText" type="text" placeholder="Submission Card Description" class="px-3.5 py-2 rounded-lg text-sm" />
+                </div>
+                <textarea id="scSubNote" rows="2" placeholder="Optional extra note below guidelines (leave blank to hide)" class="w-full px-3.5 py-2 rounded-lg text-sm"></textarea>
               </div>
 
               <div class="space-y-3 border-t border-ed pt-4">
@@ -697,7 +702,10 @@
       submissionsTitle: "Submissions",
       submissionsSubtitle: "All submissions are reviewed privately by the editorial team and never appear publicly unless selected and published.",
       submissionsNote: "",
-      submissionsButton: "Submit to Editorial Team",
+      submissionsLinkHeading: "Submit Your Work",
+      submissionsLinkText: "Use our official submission link below to send your manuscript directly to the editorial team.",
+      submissionsLinkUrl: "",
+      submissionsButton: "Open Submission Form ↗",
       volunteerEyebrow: "Join the Masthead",
       volunteerTitle: "Volunteer",
       volunteerSubtitle: "Penelope is powered by curious readers, editors, researchers, and designers who love independent literature.",
@@ -1628,54 +1636,36 @@
 
     function renderSubmissions() {
       const c = getCopy();
+      const subUrl = (c.submissionsLinkUrl || "").trim();
+      const extraNote = (c.submissionsNote || "").trim();
       return `
-        <div class="page-enter max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-10">
-          <div class="space-y-3 border-b border-ed pb-8">
+        <div class="page-enter max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-12">
+          <div class="max-w-2xl space-y-3 border-b border-ed pb-8">
             <p class="text-[10px] uppercase tracking-[0.26em] text-burgundy font-semibold">${esc(c.submissionsEyebrow)}</p>
             <h1 class="font-display text-5xl font-semibold">${esc(c.submissionsTitle)}</h1>
             <p class="font-serif-ed text-xl text-taupe">${esc(c.submissionsSubtitle)}</p>
           </div>
-          ${c.submissionsNote && c.submissionsNote.trim() ? `<div class="ed-card rounded-xl p-6 text-sm text-taupe leading-relaxed whitespace-pre-line">${esc(c.submissionsNote)}</div>` : ""}
-          <form id="publicSubForm" class="ed-card rounded-xl p-7 sm:p-9 space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-[11px] uppercase tracking-[0.12em] text-taupe mb-1">Author Name *</label>
-                <input id="psAuthor" required type="text" class="w-full px-3.5 py-2.5 rounded-lg text-sm" />
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+            <aside class="md:col-span-5 space-y-4">
+              <div class="ed-card rounded-xl p-6 sm:p-7 space-y-3 text-sm text-taupe leading-relaxed">
+                <h2 class="font-display text-2xl font-semibold text-[#231F1D]">Guidelines</h2>
+                <p><strong class="text-[#231F1D]">Poetry:</strong> Up to 5 poems per submission.</p>
+                <p><strong class="text-[#231F1D]">Fiction:</strong> 500–4,000 words.</p>
+                <p><strong class="text-[#231F1D]">Non-fiction:</strong> Essays, memoirs, reporting (up to 4,000 words).</p>
+                <p><strong class="text-[#231F1D]">Research papers:</strong> Include abstract &amp; citations.</p>
+                <p><strong class="text-[#231F1D]">Book reviews:</strong> 600–1,500 words.</p>
+                <p class="pt-2 border-t border-ed text-xs">Manuscript attachments accepted: PDF, DOCX, or TXT (max 5 MB).</p>
+                ${extraNote ? `<p class="pt-2 border-t border-ed text-xs whitespace-pre-line">${esc(extraNote)}</p>` : ""}
               </div>
-              <div>
-                <label class="block text-[11px] uppercase tracking-[0.12em] text-taupe mb-1">Email *</label>
-                <input id="psEmail" required type="email" class="w-full px-3.5 py-2.5 rounded-lg text-sm" />
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-[11px] uppercase tracking-[0.12em] text-taupe mb-1">Category *</label>
-                <select id="psCategory" required class="w-full px-3.5 py-2.5 rounded-lg text-sm">
-                  <option value="poetry">Poetry</option>
-                  <option value="fiction">Fiction</option>
-                  <option value="non-fiction">Non-fiction</option>
-                  <option value="articles">Articles</option>
-                  <option value="photography">Photography</option>
-                  <option value="research">Research papers</option>
-                  <option value="book-review">Book reviews</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] uppercase tracking-[0.12em] text-taupe mb-1">Title *</label>
-                <input id="psTitle" required type="text" class="w-full px-3.5 py-2.5 rounded-lg text-sm" />
-              </div>
-            </div>
-            <div>
-              <label class="block text-[11px] uppercase tracking-[0.12em] text-taupe mb-1">Short Description *</label>
-              <textarea id="psDesc" required rows="3" placeholder="Brief summary, bio, or note to editors..." class="w-full px-3.5 py-2.5 rounded-lg text-sm"></textarea>
-            </div>
-            <div>
-              <label class="block text-[11px] uppercase tracking-[0.12em] text-taupe mb-1">Manuscript Attachment (PDF, DOCX, TXT — max 5 MB)</label>
-              <input id="psFile" type="file" accept=".pdf,.doc,.docx,.txt,application/pdf,text/plain" class="w-full text-xs px-3 py-2 rounded-lg" />
-            </div>
-            <button type="submit" id="psSubmitBtn" class="px-7 py-3 rounded-lg btn-burgundy text-xs uppercase tracking-[0.16em] font-semibold">${esc(c.submissionsButton)}</button>
-            <p id="psFeedback" class="hidden text-xs font-medium text-[#2D5A36]"></p>
-          </form>
+            </aside>
+            <section class="md:col-span-7 ed-card rounded-xl p-8 sm:p-11 text-center space-y-4">
+              <h2 class="font-display text-3xl font-semibold">${esc(c.submissionsLinkHeading || "Submit Your Work")}</h2>
+              <p class="font-serif-ed text-xl text-taupe max-w-lg mx-auto leading-relaxed">${esc(c.submissionsLinkText || "Use our official submission link below to send your manuscript directly to the editorial team.")}</p>
+              ${subUrl
+                ? `<div class="pt-2"><a href="${esc(subUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg btn-burgundy text-xs uppercase tracking-[0.16em] font-semibold">${esc(c.submissionsButton || "Open Submission Form ↗")}</a></div>`
+                : `<p class="text-xs text-burgundy pt-2">Add your submission form link under <strong>Editorial Admin → Site Copy &amp; Links</strong>.</p>`}
+            </section>
+          </div>
         </div>`;
     }
 
@@ -1877,48 +1867,7 @@
         };
       }
 
-            const subForm = document.getElementById("publicSubForm");
-      if (subForm) {
-        subForm.onsubmit = async e => {
-          e.preventDefault();
-          const btn = document.getElementById("psSubmitBtn");
-          const fb = document.getElementById("psFeedback");
-          btn.disabled = true;
-          const file = document.getElementById("psFile").files?.[0];
-          if (file && file.size > 5 * 1024 * 1024) {
-            toast("Attachment must be under 5 MB.");
-            btn.disabled = false;
-            return;
-          }
-          let attachmentBase64 = "";
-          if (file) attachmentBase64 = await fileToBase64(file);
-          const payload = {
-            author: document.getElementById("psAuthor").value.trim(),
-            email: document.getElementById("psEmail").value.trim(),
-            category: document.getElementById("psCategory").value,
-            title: document.getElementById("psTitle").value.trim(),
-            description: document.getElementById("psDesc").value.trim(),
-            attachmentName: file ? file.name : "",
-            attachmentType: file ? file.type : "",
-            attachmentBase64
-          };
-          if (cloudLive) {
-            const res = await fetch("/api/public/submission", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload)
-            });
-            if (!res.ok) { toast("Submission failed. Please try again."); btn.disabled = false; return; }
-          }
-          subForm.reset();
-          fb.textContent = "Thank you! Your submission has been sent privately to the Penelope editorial team.";
-          fb.classList.remove("hidden");
-          toast("Submission received privately!");
-          btn.disabled = false;
-        };
-      }
-
-      const bcForm = document.getElementById("bcContribForm");
+            const bcForm = document.getElementById("bcContribForm");
       if (bcForm) {
         bcForm.onsubmit = async e => {
           e.preventDefault();
@@ -2155,6 +2104,9 @@
       setV("scSubButton", sc.submissionsButton);
       setV("scSubSubtitle", sc.submissionsSubtitle);
       setV("scSubNote", sc.submissionsNote);
+      setV("scSubLinkUrl", sc.submissionsLinkUrl);
+      setV("scSubLinkHeading", sc.submissionsLinkHeading);
+      setV("scSubLinkText", sc.submissionsLinkText);
       setV("scVolEyebrow", sc.volunteerEyebrow);
       setV("scVolTitle", sc.volunteerTitle);
       setV("scVolSubtitle", sc.volunteerSubtitle);
@@ -2419,6 +2371,9 @@
           submissionsButton: gv("scSubButton") || DEFAULT_SITE_COPY.submissionsButton,
           submissionsSubtitle: gv("scSubSubtitle"),
           submissionsNote: gv("scSubNote"),
+          submissionsLinkUrl: gv("scSubLinkUrl"),
+          submissionsLinkHeading: gv("scSubLinkHeading") || DEFAULT_SITE_COPY.submissionsLinkHeading,
+          submissionsLinkText: gv("scSubLinkText") || DEFAULT_SITE_COPY.submissionsLinkText,
           volunteerEyebrow: gv("scVolEyebrow"),
           volunteerTitle: gv("scVolTitle") || DEFAULT_SITE_COPY.volunteerTitle,
           volunteerSubtitle: gv("scVolSubtitle"),
